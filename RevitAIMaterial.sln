@@ -1,0 +1,30 @@
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.11.35431.28
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "RevitAIMaterial", "RevitAIMaterial\RevitAIMaterial.csproj", "{ADAC9EF9-DEF7-4473-8447-3723EB4C33A1}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "RevitAIMaterial.Tests", "RevitAIMaterial.Tests\RevitAIMaterial.Tests.csproj", "{B4B5C6E8-5C1A-4E1B-B2F9-7D8E8A5D2A3B}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|x64 = Debug|x64
+		Release|x64 = Release|x64
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{ADAC9EF9-DEF7-4473-8447-3723EB4C33A1}.Debug|x64.ActiveCfg = Debug|x64
+		{ADAC9EF9-DEF7-4473-8447-3723EB4C33A1}.Debug|x64.Build.0 = Debug|x64
+		{ADAC9EF9-DEF7-4473-8447-3723EB4C33A1}.Release|x64.ActiveCfg = Release|x64
+		{ADAC9EF9-DEF7-4473-8447-3723EB4C33A1}.Release|x64.Build.0 = Release|x64
+		{B4B5C6E8-5C1A-4E1B-B2F9-7D8E8A5D2A3B}.Debug|x64.ActiveCfg = Debug|x64
+		{B4B5C6E8-5C1A-4E1B-B2F9-7D8E8A5D2A3B}.Debug|x64.Build.0 = Debug|x64
+		{B4B5C6E8-5C1A-4E1B-B2F9-7D8E8A5D2A3B}.Release|x64.ActiveCfg = Release|x64
+		{B4B5C6E8-5C1A-4E1B-B2F9-7D8E8A5D2A3B}.Release|x64.Build.0 = Release|x64
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+		SolutionGuid = {F3B9D7E1-5E1A-4C1B-B2F9-7D8E8A5D2A3B}
+	EndGlobalSection
+EndGlobal

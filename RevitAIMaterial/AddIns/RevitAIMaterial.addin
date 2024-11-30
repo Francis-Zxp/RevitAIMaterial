@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8" standalone="no"?>
+<RevitAddIns>
+  <AddIn Type="Application">
+    <Name>RevitAIMaterial</Name>
+    <Assembly>RevitAIMaterial\RevitAIMaterial.dll</Assembly>
+    <FullClassName>RevitAIMaterial.App</FullClassName>
+    <ClientId>8A47F595-E64B-4841-9C70-0E4F1C0AABC1</ClientId>
+    <VendorId>RevitAIMaterial</VendorId>
+    <VendorDescription>AI Material Generator for Revit</VendorDescription>
+  </AddIn>
+  <AddIn Type="Command">
+    <Name>RevitAIMaterial</Name>
+    <Assembly>RevitAIMaterial\RevitAIMaterial.dll</Assembly>
+    <FullClassName>RevitAIMaterial.Commands.ShowMainWindowCommand</FullClassName>
+    <ClientId>8A47F595-E64B-4841-9C70-0E4F1C0AABC2</ClientId>
+    <VendorId>RevitAIMaterial</VendorId>
+    <Text>AI Material Generator</Text>
+    <Description>Generate materials using AI</Description>
+    <VisibilityMode>AlwaysVisible</VisibilityMode>
+    <LongDescription>Generate Revit materials using AI technology</LongDescription>
+    <TooltipImage></TooltipImage>
+  </AddIn>
+</RevitAddIns>
