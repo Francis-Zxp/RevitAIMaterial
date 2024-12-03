@@ -15,10 +15,10 @@ public partial class MaterialModel : ObservableObject
     private string _id;
 
     [ObservableProperty]
-    private string _name;
+    private string _name = string.Empty;
 
     [ObservableProperty]
-    private string _description;
+    private string _description = string.Empty;
 
     [ObservableProperty]
     private MaterialType _materialType;
@@ -26,7 +26,7 @@ public partial class MaterialModel : ObservableObject
     #region 基础属性
 
     [ObservableProperty]
-    private string _color;  // RGB格式：#RRGGBB
+    private string _color = string.Empty;  // RGB格式：#RRGGBB
 
     [ObservableProperty]
     private double _hue;    // HSL/HSV色相 (0-360)
@@ -69,7 +69,7 @@ public partial class MaterialModel : ObservableObject
     #region 纹理相关
 
     [ObservableProperty]
-    private string _diffuseMapUrl;  // 漫反射贴图URL
+    private string _diffuseMapUrl = string.Empty;  // 漫反射贴图URL
 
     [ObservableProperty]
     private string _normalMapUrl;   // 法线贴图URL
@@ -152,6 +152,17 @@ public partial class MaterialModel : ObservableObject
         GenerationParameters = new Dictionary<string, string>();
         MaterialType = MaterialType.Other;
         TextureRotation = 0;
+        InitializeFields();
+    }
+
+    private void InitializeFields()
+    {
+        DiffuseMapData = Array.Empty<byte>();
+        NormalMapData = Array.Empty<byte>();
+        RoughnessMapData = Array.Empty<byte>();
+        MetallicMapData = Array.Empty<byte>();
+        EmissionMapData = Array.Empty<byte>();
+        OpacityMapData = Array.Empty<byte>();
     }
 
     /// <summary>
