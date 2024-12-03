@@ -22,7 +22,7 @@ namespace RevitAIMaterial.Services.Implementations
         private readonly HttpClient _httpClient;
         private readonly IErrorHandler _errorHandler;
         private readonly IProgressNotifier _progressNotifier;
-        private ClientWebSocket _webSocket;
+        private ClientWebSocket? _webSocket;
         private const int MaxRetries = 3;
         private const int RetryDelayMs = 1000;
 
@@ -32,6 +32,7 @@ namespace RevitAIMaterial.Services.Implementations
             _httpClient = new HttpClient();
             _errorHandler = errorHandler;
             _progressNotifier = progressNotifier;
+            _webSocket = new ClientWebSocket();
         }
 
         /// <summary>
@@ -61,13 +62,21 @@ namespace RevitAIMaterial.Services.Implementations
             {
                 _progressNotifier?.UpdateProgress(0, "正在准备生成材质...");
 
-                // 更新提示词
-                workflow["13"]["inputs"]["text"] = prompt;
-                workflow["14"]["inputs"]["text"] = negativePrompt;
+                // 更新提示词 - 添加空检查
+                if (workflow["13"]?["inputs"] is JObject inputs13)
+                {
+                    inputs13["text"] = prompt;
+                }
+                if (workflow["14"]?["inputs"] is JObject inputs14)
+                {
+                    inputs14["text"] = negativePrompt;
+                }
 
-                // 生成随机种子
-                var random = new Random();
-                workflow["10"]["inputs"]["seed"] = random.Next();
+                // 生成随机种子 - 添加空检查
+                if (workflow["10"]?["inputs"] is JObject inputs10)
+                {
+                    inputs10["seed"] = new Random().Next();
+                }
 
                 _progressNotifier?.UpdateProgress(20, "正在提交生成请求...");
 

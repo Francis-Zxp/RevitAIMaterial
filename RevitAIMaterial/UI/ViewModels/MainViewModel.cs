@@ -14,22 +14,22 @@ namespace RevitAIMaterial.UI.ViewModels
         private readonly IErrorHandler _errorHandler;
 
         [ObservableProperty]
-        private string description;
+        private string description = string.Empty;
 
         [ObservableProperty]
-        private string materialName;
+        private string materialName = string.Empty;
 
         [ObservableProperty]
-        private string selectedCategory;
+        private string selectedCategory = "Generic";
 
         [ObservableProperty]
-        private string properties;
+        private string properties = string.Empty;
 
         [ObservableProperty]
         private double shininess;
 
         [ObservableProperty]
-        private double smoothness;
+        private double roughness;
 
         [ObservableProperty]
         private double transparency;
@@ -66,14 +66,14 @@ namespace RevitAIMaterial.UI.ViewModels
                     MaterialName = MaterialName,
                     Category = SelectedCategory,
                     Shininess = Shininess,
-                    Smoothness = Smoothness,
+                    Roughness = Roughness,
                     Transparency = Transparency
                 };
                 var result = await _aiService.GenerateMaterialAsync(request);
                 MaterialName = result.MaterialName;
                 Properties = System.Text.Json.JsonSerializer.Serialize(result.AdditionalProperties, new System.Text.Json.JsonSerializerOptions { WriteIndented = true });
                 Shininess = result.Shininess;
-                Smoothness = result.Smoothness;
+                Roughness = result.Roughness;
                 Transparency = result.Transparency;
             }, "生成材质时发生错误");
         }
@@ -89,7 +89,7 @@ namespace RevitAIMaterial.UI.ViewModels
                     Category = SelectedCategory,
                     AdditionalProperties = System.Text.Json.JsonSerializer.Deserialize<System.Collections.Generic.Dictionary<string, object>>(Properties),
                     Shininess = Shininess,
-                    Smoothness = Smoothness,
+                    Roughness = Roughness,
                     Transparency = Transparency
                 };
                 await _materialService.CreateMaterialAsync(result);

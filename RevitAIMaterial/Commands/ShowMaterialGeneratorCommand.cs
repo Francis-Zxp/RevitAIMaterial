@@ -9,12 +9,21 @@ namespace RevitAIMaterial.Commands
     [Transaction(TransactionMode.Manual)]
     public class ShowMaterialGeneratorCommand : IExternalCommand
     {
-        public Result Execute(ExternalCommandData commandData, ref string message, ElementSet elements)
+        private static MaterialGeneratorWindow? _window;
+
+        public Result Execute(ExternalCommandData? commandData, ref string? message, ElementSet elements)
         {
             try
             {
-                var window = new MaterialGeneratorWindow(App.ServiceProvider);
-                window.ShowDialog();
+                if (_window != null)
+                {
+                    _window.Activate();
+                    return Result.Succeeded;
+                }
+
+                _window = new MaterialGeneratorWindow();
+                _window.Closed += (s, e) => _window = null;
+                _window.Show();
                 return Result.Succeeded;
             }
             catch (Exception ex)

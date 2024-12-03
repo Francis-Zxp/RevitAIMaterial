@@ -27,7 +27,5 @@ namespace RevitAIMaterial.Services.Interfaces
         /// <param name="request">生成请求</param>
         /// <returns>生成结果</returns>
         Task<MaterialGenerationResult> GenerateMaterialAsync(MaterialGenerationRequest request);
-
-        ValueTask DisposeAsync();
     }
 }

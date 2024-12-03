@@ -15,13 +15,8 @@ namespace RevitAIMaterial.Commands
         {
             try
             {
-                // 获取服务提供者
-                var serviceProvider = App.ServiceProvider;
-                
-                // 创建并显示窗口
-                var window = new MaterialGeneratorWindow(serviceProvider);
+                var window = new MaterialGeneratorWindow();
                 window.ShowDialog();
-                
                 return Result.Succeeded;
             }
             catch (Exception ex)

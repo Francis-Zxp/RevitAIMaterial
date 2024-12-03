@@ -68,7 +68,7 @@ namespace RevitAIMaterial.Services.Implementations
                     
                     // 设置基本属性
                     material.Transparency = (int)(result.Transparency * 100);
-                    material.Color = new Color(200, 200, 200); // 默认浅灰色
+                    material.Shininess = (int)(result.Shininess * 100);
                     
                     // 设置材质的渲染属性
                     var appearance = material.AppearanceAssetId;
@@ -99,11 +99,11 @@ namespace RevitAIMaterial.Services.Implementations
                                 {
                                     try
                                     {
-                                        smoothnessAsset.Value = result.Smoothness;
+                                        smoothnessAsset.Value = result.Roughness;
                                     }
                                     catch (Exception ex)
                                     {
-                                        _errorHandler.HandleError(new Exception("Failed to set smoothness value.", ex));
+                                        _errorHandler.HandleError(new Exception("Failed to set roughness value.", ex));
                                     }
                                 }
 
@@ -131,10 +131,10 @@ namespace RevitAIMaterial.Services.Implementations
 
                                 if (result.RoughnessMap != null)
                                 {
-                                    var roughnessAsset = assetEdits.FindByName("generic_roughness") as AssetPropertyString;
+                                    var roughnessAsset = assetEdits.FindByName("generic_roughness") as AssetPropertyDouble;
                                     if (roughnessAsset != null)
                                     {
-                                        // TODO: 实现粗糙度贴图设置
+                                        roughnessAsset.Value = result.Roughness;
                                     }
                                 }
 
@@ -285,18 +285,18 @@ namespace RevitAIMaterial.Services.Implementations
                             {
                                 try
                                 {
-                                    result.Smoothness = smoothnessAsset.Value;
+                                    result.Roughness = smoothnessAsset.Value;
                                 }
                                 catch
                                 {
                                     try
                                     {
-                                        result.Smoothness = smoothnessAsset.Value;
+                                        result.Roughness = smoothnessAsset.Value;
                                     }
                                     catch
                                     {
-                                        _errorHandler.HandleError(new Exception("Failed to get smoothness value."));
-                                        result.Smoothness = 0.5; // 默认值
+                                        _errorHandler.HandleError(new Exception("Failed to get roughness value."));
+                                        result.Roughness = 0.5; // 默认值
                                     }
                                 }
                             }

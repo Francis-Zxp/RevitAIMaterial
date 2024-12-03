@@ -14,6 +14,10 @@
     <FileVersion>1.0.0.0</FileVersion>
     
     <!-- Build Properties -->
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <UseWindowsForms>true</UseWindowsForms>
+    <IncludePackageReferencesDuringMarkupCompilation>true</IncludePackageReferencesDuringMarkupCompilation>
     <Nullable>enable</Nullable>
     <LangVersion>latest</LangVersion>
     <ImplicitUsings>enable</ImplicitUsings>
@@ -22,7 +26,7 @@
     
     <!-- Revit Properties -->
     <RevitVersion>2025</RevitVersion>
-    <RevitPath>C:\Program Files\Autodesk\Revit $(RevitVersion)</RevitPath>
+    <RevitPath>D:\Program Files\Autodesk\Revit $(RevitVersion)</RevitPath>
     <RevitAddinsPath>C:\ProgramData\Autodesk\Revit\Addins\$(RevitVersion)</RevitAddinsPath>
     
     <!-- Output Paths -->

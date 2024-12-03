@@ -31,7 +31,7 @@ public class ErrorHandler : IErrorHandler
         }
     }
 
-    public async Task<T> HandleAsync<T>(Func<Task<T>> action, string errorMessage = null)
+    public async Task<T> HandleAsync<T>(Func<Task<T>> action, string? errorMessage = null)
     {
         try
         {
@@ -44,7 +44,7 @@ public class ErrorHandler : IErrorHandler
         }
     }
 
-    public async Task HandleAsync(Func<Task> action, string errorMessage = null)
+    public async Task HandleAsync(Func<Task> action, string? errorMessage = null)
     {
         try
         {

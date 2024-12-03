@@ -3,60 +3,37 @@
   <PropertyGroup>
     <TargetFramework>net8.0-windows</TargetFramework>
     <UseWPF>true</UseWPF>
-    <PlatformTarget>x64</PlatformTarget>
     <Platforms>x64</Platforms>
-    <Nullable>enable</Nullable>
-    <LangVersion>latest</LangVersion>
+    <PlatformTarget>x64</PlatformTarget>
+    <OutputPath>bin\$(Platform)\$(Configuration)\</OutputPath>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <AppendRuntimeIdentifierToOutputPath>false</AppendRuntimeIdentifierToOutputPath>
     <ImplicitUsings>enable</ImplicitUsings>
-    <XamlDebuggingInformation>True</XamlDebuggingInformation>
-    <EnableWindowsTargeting>true</EnableWindowsTargeting>
-    <RevitVersion>2025</RevitVersion>
-    <RevitPath>D:\Program Files\Autodesk\Revit $(RevitVersion)</RevitPath>
-    <RevitAddinsPath>C:\ProgramData\Autodesk\Revit\Addins\$(RevitVersion)</RevitAddinsPath>
+    <Nullable>disable</Nullable>
     <CopyLocalLockFileAssemblies>true</CopyLocalLockFileAssemblies>
+    <GenerateRuntimeConfigurationFiles>true</GenerateRuntimeConfigurationFiles>
   </PropertyGroup>
-
-  <!-- 编译条件配置 -->
-  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
-    <DebugType>full</DebugType>
-    <DebugSymbols>true</DebugSymbols>
-    <OutputPath>bin\x64\Debug\</OutputPath>
-  </PropertyGroup>
-
-  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
-    <OutputPath>bin\x64\Release\</OutputPath>
-  </PropertyGroup>
-
-  <!-- 全局 using 声明 -->
-  <ItemGroup>
-    <Using Include="Autodesk.Revit.DB" />
-    <Using Include="Autodesk.Revit.DB.Visual" />
-    <Using Include="Autodesk.Revit.UI" />
-    <Using Include="System.Threading.Tasks" />
-  </ItemGroup>
 
   <ItemGroup>
-    <!-- 基础框架 (.NET 8 兼容版本) -->
-    <PackageReference Include="Microsoft.Extensions.Configuration" Version="8.0.0" />
+    <!-- WPF Framework References -->
+    <FrameworkReference Include="Microsoft.WindowsDesktop.App.WPF" />
+    
+    <!-- MVVM and Core Dependencies -->
+    <PackageReference Include="CommunityToolkit.Mvvm" Version="8.2.2" />
     <PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="8.0.0" />
     <PackageReference Include="Microsoft.Extensions.Logging" Version="8.0.0" />
+    <PackageReference Include="Microsoft.Extensions.Logging.Console" Version="8.0.0" />
+    <PackageReference Include="Microsoft.Extensions.Logging.Debug" Version="8.0.0" />
     
-    <!-- MVVM框架 -->
-    <PackageReference Include="CommunityToolkit.Mvvm" Version="8.2.2" />
-    
-    <!-- 日志记录 -->
-    <PackageReference Include="Serilog" Version="3.1.1" />
-    <PackageReference Include="Serilog.Extensions.Logging" Version="8.0.0" />
-    <PackageReference Include="Serilog.Extensions.Logging.File" Version="3.0.0" />
-    <PackageReference Include="Serilog.Settings.Configuration" Version="8.0.0" />
-    <PackageReference Include="Serilog.Sinks.File" Version="5.0.0" />
-    
-    <!-- JSON处理 -->
+    <!-- JSON and Configuration -->
     <PackageReference Include="Newtonsoft.Json" Version="13.0.3" />
-  </ItemGroup>
+    <PackageReference Include="Microsoft.Extensions.Configuration.Json" Version="8.0.0" />
+    
+    <!-- UI Components -->
+    <PackageReference Include="Extended.Wpf.Toolkit" Version="4.5.1" />
+    <PackageReference Include="Microsoft.Xaml.Behaviors.Wpf" Version="1.1.77" />
 
-  <!-- Revit API引用 -->
-  <ItemGroup>
+    <!-- Revit API References -->
     <Reference Include="RevitAPI">
       <HintPath>$(RevitPath)\RevitAPI.dll</HintPath>
       <Private>False</Private>
@@ -65,80 +42,48 @@
       <HintPath>$(RevitPath)\RevitAPIUI.dll</HintPath>
       <Private>False</Private>
     </Reference>
-    <Reference Include="AdWindows">
-      <HintPath>$(RevitPath)\AdWindows.dll</HintPath>
-      <Private>False</Private>
-    </Reference>
   </ItemGroup>
 
-  <!-- WPF引用 -->
-  <ItemGroup>
-    <FrameworkReference Include="Microsoft.WindowsDesktop.App.WPF" />
-  </ItemGroup>
+  <!-- 确保输出目录存在 -->
+  <Target Name="EnsureOutputDirectory" BeforeTargets="Build">
+    <MakeDir Directories="$(OutputPath)" Condition="!Exists('$(OutputPath)')" />
+  </Target>
 
-  <!-- 资源文件配置 -->
-  <ItemGroup>
-    <None Include="Resources\**\*.*">
-      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-    </None>
-    <None Include="AddIns\RevitAIMaterial.addin">
-      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-    </None>
-  </ItemGroup>
-
-  <!-- 部署配置 -->
-  <Target Name="DeployAddin" AfterTargets="Build">
+  <!-- 部署插件 -->
+  <Target Name="PostBuild" AfterTargets="PostBuildEvent">
     <PropertyGroup>
       <PluginDir>$(RevitAddinsPath)\RevitAIMaterial</PluginDir>
       <AddinFile>$(ProjectDir)AddIns\RevitAIMaterial.addin</AddinFile>
     </PropertyGroup>
-
-    <!-- 清理并创建插件目录 -->
-    <RemoveDir Directories="$(PluginDir)" ContinueOnError="true" />
-    <MakeDir Directories="$(PluginDir)" ContinueOnError="true" />
     
-    <!-- 复制 .addin 文件到 Addins\2025 目录 -->
-    <Copy SourceFiles="$(AddinFile)" DestinationFolder="$(RevitAddinsPath)" ContinueOnError="true" OverwriteReadOnlyFiles="true" />
-    
-    <!-- 定义需要复制的文件 -->
     <ItemGroup>
-      <!-- 主程序集及其调试信息 -->
-      <PluginFiles Include="$(TargetDir)RevitAIMaterial.dll" />
-      <PluginFiles Include="$(TargetDir)RevitAIMaterial.pdb" />
-      
-      <!-- MVVM框架 -->
+      <!-- 明确包含所有需要的文件 -->
+      <PluginFiles Include="$(TargetDir)*.dll" />
+      <PluginFiles Include="$(TargetDir)*.exe" />
+      <PluginFiles Include="$(TargetDir)*.config" />
       <PluginFiles Include="$(TargetDir)CommunityToolkit.Mvvm.dll" />
       
-      <!-- JSON处理 -->
-      <PluginFiles Include="$(TargetDir)Newtonsoft.Json.dll" />
-      
-      <!-- 日志库 -->
-      <PluginFiles Include="$(TargetDir)Serilog.dll" />
-      <PluginFiles Include="$(TargetDir)Serilog.Extensions.Logging.dll" />
-      <PluginFiles Include="$(TargetDir)Serilog.Extensions.Logging.File.dll" />
-      <PluginFiles Include="$(TargetDir)Serilog.Settings.Configuration.dll" />
-      <PluginFiles Include="$(TargetDir)Serilog.Sinks.File.dll" />
-      
-      <!-- 基础框架依赖 -->
-      <PluginFiles Include="$(TargetDir)Microsoft.Extensions.Configuration.dll" />
-      <PluginFiles Include="$(TargetDir)Microsoft.Extensions.Configuration.Abstractions.dll" />
-      <PluginFiles Include="$(TargetDir)Microsoft.Extensions.DependencyInjection.dll" />
-      <PluginFiles Include="$(TargetDir)Microsoft.Extensions.DependencyInjection.Abstractions.dll" />
-      <PluginFiles Include="$(TargetDir)Microsoft.Extensions.Logging.dll" />
-      <PluginFiles Include="$(TargetDir)Microsoft.Extensions.Logging.Abstractions.dll" />
-      <PluginFiles Include="$(TargetDir)Microsoft.Extensions.Options.dll" />
-      <PluginFiles Include="$(TargetDir)Microsoft.Extensions.Primitives.dll" />
-      
-      <!-- 配置文件 -->
-      <PluginFiles Include="$(TargetDir)WorkFlowAPI.json" Condition="Exists('$(TargetDir)WorkFlowAPI.json')" />
+      <!-- 排除不需要的文件 -->
+      <PluginFiles Remove="$(TargetDir)*.pdb" />
+      <PluginFiles Remove="$(TargetDir)*Test*.dll" />
+      <PluginFiles Remove="$(TargetDir)Microsoft.VisualStudio.*.dll" />
     </ItemGroup>
-    
-    <!-- 复制插件文件到插件目录 -->
-    <Copy SourceFiles="@(PluginFiles)" DestinationFolder="$(PluginDir)" ContinueOnError="true" OverwriteReadOnlyFiles="true" />
-    
-    <!-- 输出部署信息 -->
-    <Message Importance="high" Text="插件配置文件已部署到: $(RevitAddinsPath)" />
-    <Message Importance="high" Text="插件文件已部署到: $(PluginDir)" />
-  </Target>
 
+    <!-- 尝试删除目录，但忽略错误 -->
+    <RemoveDir Directories="$(PluginDir)" ContinueOnError="true" />
+    <MakeDir Directories="$(PluginDir)" />
+    
+    <!-- 复制文件，确保包含所有依赖项 -->
+    <Copy SourceFiles="$(AddinFile)" 
+          DestinationFolder="$(RevitAddinsPath)"
+          SkipUnchangedFiles="true" />
+    <Copy SourceFiles="@(PluginFiles)" 
+          DestinationFolder="$(PluginDir)"
+          SkipUnchangedFiles="true" />
+    
+    <Message Text="Copied files:" Importance="high" />
+    <Message Text="%(PluginFiles.Identity)" Importance="high" />
+    
+    <Message Text="插件部署完成: $(PluginDir)" Importance="high" />
+  </Target>
 </Project>

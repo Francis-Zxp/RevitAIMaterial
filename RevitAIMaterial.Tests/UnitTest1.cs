@@ -1,3 +1,5 @@
+using Xunit;
+
 namespace RevitAIMaterial.Tests;
 
 public class UnitTest1

@@ -7,19 +7,18 @@ using RevitAIMaterial.Services.Interfaces;
 using System;
 using System.IO;
 using System.Threading.Tasks;
-using Serilog;
-using Serilog.Extensions.Logging;
 using RevitAIMaterial.UI.ViewModels;
+using RevitTaskDialog = Autodesk.Revit.UI.TaskDialog;
 
 namespace RevitAIMaterial
 {
     public class App : IExternalApplication
     {
-        public static IServiceProvider ServiceProvider { get; private set; }
-        private static UIControlledApplication _uiControlledApplication;
-        private static string LogPath => Path.Combine(
-            Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData),
-            "Autodesk", "Revit", "Addins", "2025", "RevitAIMaterial", "logs", "log.txt");
+        private static IServiceProvider? _serviceProvider;
+        public static IServiceProvider ServiceProvider => 
+            _serviceProvider ?? throw new InvalidOperationException("ServiceProvider not initialized");
+        
+        private static UIControlledApplication? _uiControlledApplication;
 
         public Result OnStartup(UIControlledApplication application)
         {
@@ -27,19 +26,20 @@ namespace RevitAIMaterial
             {
                 _uiControlledApplication = application;
 
-                // 确保日志目录存在
-                Directory.CreateDirectory(Path.GetDirectoryName(LogPath));
-
-                // 配置 Serilog
-                var serilogLogger = new LoggerConfiguration()
-                    .MinimumLevel.Debug()
-                    .WriteTo.File(LogPath, rollingInterval: RollingInterval.Day)
-                    .CreateLogger();
-
                 // 配置依赖注入
                 var services = new ServiceCollection();
-                ConfigureServices(services, serilogLogger);
-                ServiceProvider = services.BuildServiceProvider();
+                
+                // 使用基本的 Microsoft.Extensions.Logging
+                services.AddLogging(builder =>
+                {
+                    builder.AddDebug();  // 添加调试日志
+                    builder.AddConsole(); // 添加控制台日志
+                    builder.SetMinimumLevel(LogLevel.Debug);
+                });
+
+                // 其他服务配置
+                ConfigureServices(services);
+                _serviceProvider = services.BuildServiceProvider();
 
                 // 初始化服务
                 var aiService = ServiceProvider.GetRequiredService<IAIService>();
@@ -49,42 +49,47 @@ namespace RevitAIMaterial
             }
             catch (Exception ex)
             {
-                TaskDialog.Show("Error", $"Failed to initialize plugin: {ex.Message}");
+                RevitTaskDialog.Show("Error", $"Failed to initialize plugin: {ex.Message}");
                 return Result.Failed;
             }
         }
 
         public Result OnShutdown(UIControlledApplication application)
         {
-            if (ServiceProvider != null)
+            try
             {
-                try
+                if (ServiceProvider != null)
                 {
-                    var aiService = ServiceProvider.GetRequiredService<IAIService>();
-                    Task.Run(async () => await aiService.DisposeAsync()).Wait();
+                    // 处理异步释放
+                    if (ServiceProvider is IAsyncDisposable asyncDisposable)
+                    {
+                        Task.Run(async () => await asyncDisposable.DisposeAsync()).Wait();
+                    }
+                    // 处理同步释放
+                    else if (ServiceProvider is IDisposable disposable)
+                    {
+                        disposable.Dispose();
+                    }
+                    
+                    // 清理服务提供者
+                    _serviceProvider = null;
                 }
-                catch (Exception ex)
-                {
-                    TaskDialog.Show("Error", $"Error during shutdown: {ex.Message}");
-                }
+                
+                return Result.Succeeded;
             }
-            if (ServiceProvider is IDisposable disposable)
+            catch (Exception ex)
             {
-                disposable.Dispose();
+                RevitTaskDialog.Show("Error", $"Error during shutdown: {ex.Message}");
+                return Result.Failed;
             }
-            return Result.Succeeded;
         }
 
-        private void ConfigureServices(IServiceCollection services, Serilog.ILogger serilogLogger)
+        private void ConfigureServices(IServiceCollection services)
         {
-            // 添加日志服务
-            services.AddLogging(builder =>
-            {
-                builder.AddSerilog(serilogLogger, dispose: true);
-            });
-
             // 添加 Revit 服务
-            services.AddSingleton(_uiControlledApplication);
+            services.AddSingleton(
+                _uiControlledApplication ?? throw new InvalidOperationException("UIControlledApplication is null")
+            );
             
             // 添加错误处理服务
             services.AddSingleton<IErrorHandler, ErrorHandler>();
@@ -95,7 +100,7 @@ namespace RevitAIMaterial
             {
                 var errorHandler = sp.GetRequiredService<IErrorHandler>();
                 var progressNotifier = sp.GetRequiredService<IProgressNotifier>();
-                var comfyUIUrl = "http://127.0.0.1:8188";  // 从配置文件读取
+                var comfyUIUrl = "http://127.0.0.1:8188";
                 var workflowPath = Path.Combine(
                     Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData),
                     "Autodesk", "Revit", "Addins", "2025", "RevitAIMaterial", "Config", "WorkFlowAPI.json"
