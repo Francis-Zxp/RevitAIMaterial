@@ -1,0 +1,80 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <Platforms>x64</Platforms>
+    <PlatformTarget>x64</PlatformTarget>
+    <OutputPath>bin\$(Platform)\$(Configuration)\</OutputPath>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <AppendRuntimeIdentifierToOutputPath>false</AppendRuntimeIdentifierToOutputPath>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>disable</Nullable>
+    <CopyLocalLockFileAssemblies>true</CopyLocalLockFileAssemblies>
+    <GenerateRuntimeConfigurationFiles>true</GenerateRuntimeConfigurationFiles>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- WPF Framework References -->
+    <FrameworkReference Include="Microsoft.WindowsDesktop.App.WPF" />
+    
+    <!-- MVVM and Core Dependencies -->
+    <PackageReference Include="CommunityToolkit.Mvvm" Version="8.2.2" />
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="8.0.0" />
+    <PackageReference Include="Microsoft.Extensions.Logging" Version="8.0.0" />
+    <PackageReference Include="Microsoft.Extensions.Logging.Console" Version="8.0.0" />
+    <PackageReference Include="Microsoft.Extensions.Logging.Debug" Version="8.0.0" />
+    
+    <!-- JSON and Configuration -->
+    <PackageReference Include="Newtonsoft.Json" Version="13.0.3" />
+    <PackageReference Include="Microsoft.Extensions.Configuration.Json" Version="8.0.0" />
+    
+    <!-- UI Components -->
+    <PackageReference Include="Extended.Wpf.Toolkit" Version="4.5.1" />
+    <PackageReference Include="Microsoft.Xaml.Behaviors.Wpf" Version="1.1.77" />
+
+    <!-- Revit API References -->
+    <Reference Include="RevitAPI">
+      <HintPath>$(RevitPath)\RevitAPI.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="RevitAPIUI">
+      <HintPath>$(RevitPath)\RevitAPIUI.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+  </ItemGroup>
+
+  <!-- 确保输出目录存在 -->
+  <Target Name="EnsureOutputDirectory" BeforeTargets="Build">
+    <MakeDir Directories="$(OutputPath)" Condition="!Exists('$(OutputPath)')" />
+  </Target>
+
+  <!-- 添加资源文件 -->
+  <ItemGroup>
+    <Resource Include="Resources\Images\Icons\*.png" />
+    <Resource Include="Resources\Images\Logos\*.png" />
+  </ItemGroup>
+
+  <!-- 部署插件 -->
+  <Target Name="PostBuild" AfterTargets="PostBuildEvent">
+    <PropertyGroup>
+      <PluginDir>$(RevitAddinsPath)\RevitAIMaterial</PluginDir>
+      <AddinFile>$(ProjectDir)AddIns\RevitAIMaterial.addin</AddinFile>
+    </PropertyGroup>
+    
+    <ItemGroup>
+      <!-- 包含所有需要的文件 -->
+      <PluginFiles Include="$(TargetDir)*.dll" />
+      <PluginFiles Include="$(TargetDir)*.config" />
+      <ResourceFiles Include="$(ProjectDir)Resources\**\*.*" />
+    </ItemGroup>
+
+    <!-- 复制文件 -->
+    <Copy SourceFiles="$(AddinFile)" 
+          DestinationFolder="$(RevitAddinsPath)" />
+    <Copy SourceFiles="@(PluginFiles)" 
+          DestinationFolder="$(PluginDir)" />
+    <Copy SourceFiles="@(ResourceFiles)"
+          DestinationFiles="@(ResourceFiles->'$(PluginDir)\Resources\%(RecursiveDir)%(Filename)%(Extension)')" />
+  </Target>
+</Project>

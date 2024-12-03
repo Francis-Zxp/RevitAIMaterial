@@ -9,6 +9,9 @@ using System.IO;
 using System.Threading.Tasks;
 using RevitAIMaterial.UI.ViewModels;
 using RevitTaskDialog = Autodesk.Revit.UI.TaskDialog;
+using System.Reflection;
+using System.Windows.Media.Imaging;
+using RevitAIMaterial.Commands;  // 添加命令命名空间
 
 namespace RevitAIMaterial
 {
@@ -25,6 +28,37 @@ namespace RevitAIMaterial
             try
             {
                 _uiControlledApplication = application;
+
+                // 创建顶部标签页
+                application.CreateRibbonTab("AIMX");  // 创建新的标签页
+
+                // 在标签页下创建面板
+                RibbonPanel panel = application.CreateRibbonPanel("AIMX", "Material");
+                
+                // 创建按钮
+                PushButtonData buttonData = new PushButtonData(
+                    "GenerateMaterial",          // 内部名称
+                    "AIMX",                      // 使用 AIMX 作为按钮文本
+                    Assembly.GetExecutingAssembly().Location,
+                    "RevitAIMaterial.Commands.ShowMaterialGeneratorCommand"
+                );
+
+                // 设置图标 - 使用 128x128 图标但缩放到 100x100
+                var image = new BitmapImage();
+                image.BeginInit();
+                image.UriSource = new Uri("pack://application:,,,/RevitAIMaterial;component/Resources/Images/Icons/logo_128.png", UriKind.Absolute);
+                image.DecodePixelHeight = 100;  // 缩放到 100x100
+                image.DecodePixelWidth = 100;
+                image.EndInit();
+
+                buttonData.LargeImage = image;
+
+                // 设置按钮样式和提示
+                buttonData.ToolTip = "AI Material Generator";
+                buttonData.LongDescription = "Generate materials using AI";
+
+                // 添加按钮到面板
+                panel.AddItem(buttonData);
 
                 // 配置依赖注入
                 var services = new ServiceCollection();
@@ -91,7 +125,7 @@ namespace RevitAIMaterial
                 _uiControlledApplication ?? throw new InvalidOperationException("UIControlledApplication is null")
             );
             
-            // 添���错误处理服务
+            // 添加错误处理服务
             services.AddSingleton<IErrorHandler, ErrorHandler>();
             services.AddSingleton<IProgressNotifier, ProgressNotifier>();
 
