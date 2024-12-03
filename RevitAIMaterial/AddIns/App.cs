@@ -14,11 +14,11 @@ namespace RevitAIMaterial
 {
     public class App : IExternalApplication
     {
-        private static IServiceProvider? _serviceProvider;
+        private static IServiceProvider _serviceProvider;
         public static IServiceProvider ServiceProvider => 
             _serviceProvider ?? throw new InvalidOperationException("ServiceProvider not initialized");
         
-        private static UIControlledApplication? _uiControlledApplication;
+        private static UIControlledApplication _uiControlledApplication;
 
         public Result OnStartup(UIControlledApplication application)
         {
@@ -91,7 +91,7 @@ namespace RevitAIMaterial
                 _uiControlledApplication ?? throw new InvalidOperationException("UIControlledApplication is null")
             );
             
-            // 添加错误处理服务
+            // 添���错误处理服务
             services.AddSingleton<IErrorHandler, ErrorHandler>();
             services.AddSingleton<IProgressNotifier, ProgressNotifier>();
 

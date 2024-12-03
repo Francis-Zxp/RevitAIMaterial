@@ -26,30 +26,23 @@ namespace RevitAIMaterial.Services.Implementations
             _workflowPath = workflowPath ?? throw new ArgumentNullException(nameof(workflowPath));
         }
 
-        public async Task InitializeAsync()
+        public Task InitializeAsync()
         {
-            // 如果真的没有异步操作，使用 CompletedTask
-            await Task.CompletedTask;
+            // 临时添加异步操作
+            Task.Run(() => {
+                // 可以在这里添加一些初始化逻辑
+                _progressNotifier.UpdateProgress(0, "正在初始化 AI 服务...");
+            });
+            return Task.CompletedTask;
         }
 
-        public async Task<bool> ValidateDescriptionAsync(string description)
+        public Task<bool> ValidateDescriptionAsync(string description)
         {
             try
             {
-                if (string.IsNullOrWhiteSpace(description))
-                {
-                    return false;
-                }
-
-                // 基本验证：描述长度至少10个字符
-                if (description.Length < 10)
-                {
-                    return false;
-                }
-
-                // TODO: 可以添加更多验证逻辑，比如关键词检查等
-
-                return true;
+                if (string.IsNullOrWhiteSpace(description)) return Task.FromResult(false);
+                if (description.Length < 10) return Task.FromResult(false);
+                return Task.FromResult(true);
             }
             catch (Exception ex)
             {
@@ -58,14 +51,14 @@ namespace RevitAIMaterial.Services.Implementations
             }
         }
 
-        public async Task<MaterialGenerationResult> GenerateMaterialAsync(MaterialGenerationRequest request)
+        public Task<MaterialGenerationResult> GenerateMaterialAsync(MaterialGenerationRequest request)
         {
             // TODO: ComfyUI 集成 - 实现实际的材质生成逻辑
             // 1. 加载工作流
             // 2. 提交到 ComfyUI
             // 3. 获取生成结果
             // 4. 处理返回的图片数据
-            return await Task.FromResult(new MaterialGenerationResult
+            return Task.FromResult(new MaterialGenerationResult
             {
                 MaterialName = request.MaterialName,
                 Category = request.Category,
@@ -73,10 +66,10 @@ namespace RevitAIMaterial.Services.Implementations
             });
         }
 
-        public async ValueTask DisposeAsync()
+        public ValueTask DisposeAsync()
         {
             // TODO: ComfyUI 集成 - 实现资源清理
-            await Task.CompletedTask;
+            return ValueTask.CompletedTask;
         }
     }
 }

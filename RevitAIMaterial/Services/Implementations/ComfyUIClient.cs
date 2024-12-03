@@ -22,7 +22,7 @@ namespace RevitAIMaterial.Services.Implementations
         private readonly HttpClient _httpClient;
         private readonly IErrorHandler _errorHandler;
         private readonly IProgressNotifier _progressNotifier;
-        private ClientWebSocket? _webSocket;
+        private ClientWebSocket _webSocket;
         private const int MaxRetries = 3;
         private const int RetryDelayMs = 1000;
 

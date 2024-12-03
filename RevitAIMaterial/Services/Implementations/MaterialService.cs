@@ -17,15 +17,18 @@ namespace RevitAIMaterial.Services.Implementations
         private readonly UIControlledApplication _uiControlledApplication;
         private readonly IErrorHandler _errorHandler;
         private readonly IAIService _aiService;
+        private readonly IProgressNotifier _progressNotifier;
 
         public MaterialService(
             UIControlledApplication uiControlledApplication,
             IErrorHandler errorHandler,
-            IAIService aiService)
+            IAIService aiService,
+            IProgressNotifier progressNotifier)
         {
             _uiControlledApplication = uiControlledApplication;
             _errorHandler = errorHandler;
             _aiService = aiService;
+            _progressNotifier = progressNotifier;
         }
 
         private UIDocument GetActiveUIDocument()
@@ -50,10 +53,11 @@ namespace RevitAIMaterial.Services.Implementations
             return uiDocument.Document;
         }
 
-        public async Task CreateMaterialAsync(MaterialGenerationResult result)
+        public Task CreateMaterialAsync(MaterialGenerationResult result)
         {
             try
             {
+                _progressNotifier?.UpdateProgress(0, "正在创建材质...");
                 using (var transaction = new Transaction(GetActiveDocument(), "Create Material"))
                 {
                     transaction.Start();
@@ -145,6 +149,7 @@ namespace RevitAIMaterial.Services.Implementations
 
                     transaction.Commit();
                 }
+                return Task.CompletedTask;
             }
             catch (Exception ex)
             {
@@ -153,11 +158,11 @@ namespace RevitAIMaterial.Services.Implementations
             }
         }
 
-        public async Task ApplyMaterialToSelectionAsync(string materialName)
+        public Task ApplyMaterialToSelectionAsync(string materialName)
         {
             try
             {
-                var material = await GetMaterialByNameAsync(materialName);
+                var material = GetMaterialByNameAsync(materialName).Result;
                 if (material == null)
                 {
                     throw new InvalidOperationException($"Material '{materialName}' not found.");
@@ -187,6 +192,7 @@ namespace RevitAIMaterial.Services.Implementations
 
                     transaction.Commit();
                 }
+                return Task.CompletedTask;
             }
             catch (Exception ex)
             {
@@ -195,25 +201,11 @@ namespace RevitAIMaterial.Services.Implementations
             }
         }
 
-        public async Task<bool> MaterialExistsAsync(string materialName)
+        public Task DeleteMaterialAsync(string materialName)
         {
             try
             {
-                var material = await GetMaterialByNameAsync(materialName);
-                return material != null;
-            }
-            catch (Exception ex)
-            {
-                _errorHandler.HandleError(ex);
-                throw;
-            }
-        }
-
-        public async Task DeleteMaterialAsync(string materialName)
-        {
-            try
-            {
-                var material = await GetMaterialByNameAsync(materialName);
+                var material = GetMaterialByNameAsync(materialName).Result;
                 if (material != null)
                 {
                     using (var transaction = new Transaction(GetActiveDocument(), "Delete Material"))
@@ -223,6 +215,7 @@ namespace RevitAIMaterial.Services.Implementations
                         transaction.Commit();
                     }
                 }
+                return Task.CompletedTask;
             }
             catch (Exception ex)
             {
@@ -231,11 +224,12 @@ namespace RevitAIMaterial.Services.Implementations
             }
         }
 
-        public async Task<MaterialGenerationResult> LoadMaterialFromProjectAsync(string materialName)
+        public Task<MaterialGenerationResult> LoadMaterialFromProjectAsync(string materialName)
         {
             try
             {
-                var material = await GetMaterialByNameAsync(materialName);
+                _progressNotifier?.UpdateProgress(0, "正在加载材质...");
+                var material = GetMaterialByNameAsync(materialName).Result;
                 if (material == null)
                 {
                     throw new InvalidOperationException($"Material '{materialName}' not found.");
@@ -304,7 +298,7 @@ namespace RevitAIMaterial.Services.Implementations
                     }
                 }
 
-                return result;
+                return Task.FromResult(result);
             }
             catch (Exception ex)
             {
@@ -313,11 +307,11 @@ namespace RevitAIMaterial.Services.Implementations
             }
         }
 
-        private async Task<Material> GetMaterialByNameAsync(string materialName)
+        private Task<Material> GetMaterialByNameAsync(string materialName)
         {
             var collector = new FilteredElementCollector(GetActiveDocument());
             var materials = collector.OfClass(typeof(Material));
-            return materials.FirstOrDefault(m => m.Name.Equals(materialName, StringComparison.OrdinalIgnoreCase)) as Material;
+            return Task.FromResult(materials.FirstOrDefault(m => m.Name.Equals(materialName, StringComparison.OrdinalIgnoreCase)) as Material);
         }
 
         public double GetMaterialProperty(Material material, string propertyName, double defaultValue = 0)
@@ -354,6 +348,20 @@ namespace RevitAIMaterial.Services.Implementations
             var collector = new FilteredElementCollector(GetActiveDocument());
             var materials = collector.OfClass(typeof(Material));
             return materials.FirstOrDefault(m => m.Name.Equals(materialName, StringComparison.OrdinalIgnoreCase)) as Material;
+        }
+
+        public Task<bool> MaterialExistsAsync(string materialName)
+        {
+            try
+            {
+                var material = GetMaterialByNameAsync(materialName).Result;
+                return Task.FromResult(material != null);
+            }
+            catch (Exception ex)
+            {
+                _errorHandler.HandleError(ex);
+                throw;
+            }
         }
     }
 }
