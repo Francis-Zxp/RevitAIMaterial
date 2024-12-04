@@ -9,6 +9,7 @@ using RevitAIMaterial.Services.Interfaces;
 using RevitAIMaterial.Models;
 using System.Reflection;
 using Autodesk.Revit.DB.Visual;
+using RevitAIMaterial.Models.Enums;
 
 namespace RevitAIMaterial.Services.Implementations
 {
@@ -360,6 +361,42 @@ namespace RevitAIMaterial.Services.Implementations
             catch (Exception ex)
             {
                 _errorHandler.HandleError(ex);
+                throw;
+            }
+        }
+
+        public async Task SaveMaterialAsync(string materialName, MaterialType materialType)
+        {
+            try
+            {
+                _progressNotifier?.UpdateProgress(0, "正在保存材质...");
+                
+                await Task.Run(() =>
+                {
+                    using (var transaction = new Transaction(GetActiveDocument(), "Save Material"))
+                    {
+                        transaction.Start();
+
+                        var material = FindMaterialByName(materialName);
+                        if (material == null)
+                        {
+                            // 如果材质不存在，创建新材质
+                            var materialId = Material.Create(GetActiveDocument(), materialName);
+                            material = GetActiveDocument().GetElement(materialId) as Material;
+                        }
+
+                        // 设置材质类型
+                        material.MaterialCategory = materialType.ToString();
+
+                        transaction.Commit();
+                    }
+                });
+
+                _progressNotifier?.UpdateProgress(100, "材质保存完成");
+            }
+            catch (Exception ex)
+            {
+                _errorHandler.HandleError(ex, "保存材质失败");
                 throw;
             }
         }

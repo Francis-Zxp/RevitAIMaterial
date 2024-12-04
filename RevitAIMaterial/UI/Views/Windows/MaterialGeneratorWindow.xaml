@@ -1,7 +1,22 @@
 <Window x:Class="RevitAIMaterial.UI.Views.Windows.MaterialGeneratorWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        xmlns:viewModels="clr-namespace:RevitAIMaterial.UI.ViewModels"
+        xmlns:uc="clr-namespace:RevitAIMaterial.UI.Views.UserControls"
         Title="AI Material Generator" Height="600" Width="800">
-    <!-- 原有内容 -->
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="250"/>
+            <ColumnDefinition Width="*"/>
+            <ColumnDefinition Width="250"/>
+        </Grid.ColumnDefinitions>
+        
+        <!-- 左侧材质树 -->
+        <uc:MaterialTreeView Grid.Column="0"/>
+        
+        <!-- 中间预览区 -->
+        <uc:MaterialPreview Grid.Column="1"/>
+        
+        <!-- 右侧属性面板 -->
+        <uc:ParameterEditor Grid.Column="2"/>
+    </Grid>
 </Window>

@@ -1,5 +1,6 @@
 using System.Windows.Media;
 using CommunityToolkit.Mvvm.ComponentModel;
+using RevitAIMaterial.Models.Enums;
 
 namespace RevitAIMaterial.Models
 {
@@ -25,6 +26,10 @@ namespace RevitAIMaterial.Models
 
         [ObservableProperty]
         private double _emissionStrength = 0.0;
+
+        public MaterialType Type { get; set; }
+        public string DisplayName { get; set; }
+        public string Description { get; set; }
 
         public static MaterialParameters CreateMetalPreset(double roughness = 0.2)
         {

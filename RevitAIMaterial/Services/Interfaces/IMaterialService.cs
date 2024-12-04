@@ -1,4 +1,5 @@
 using RevitAIMaterial.Models;
+using RevitAIMaterial.Models.Enums;
 using System.Threading.Tasks;
 
 namespace RevitAIMaterial.Services.Interfaces
@@ -36,5 +37,12 @@ namespace RevitAIMaterial.Services.Interfaces
         /// <param name="materialName">材质名称</param>
         /// <returns>加载的材质</returns>
         Task<MaterialGenerationResult> LoadMaterialFromProjectAsync(string materialName);
+
+        /// <summary>
+        /// 保存材质
+        /// </summary>
+        /// <param name="materialName">材质名称</param>
+        /// <param name="materialType">材质类型</param>
+        Task SaveMaterialAsync(string materialName, MaterialType materialType);
     }
 }

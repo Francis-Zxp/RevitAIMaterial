@@ -13,6 +13,7 @@ using System.Reflection;
 using System.Windows.Media.Imaging;
 using RevitAIMaterial.Commands;  // 添加命令命名空间
 using RevitAIMaterial.UI.Views.Windows;
+using Serilog;
 
 namespace RevitAIMaterial
 {
@@ -58,18 +59,24 @@ namespace RevitAIMaterial
                 buttonData.ToolTip = "AI Material Generator";
                 buttonData.LongDescription = "Generate materials using AI";
 
-                // ��加按钮到面板
+                // 加按钮到面板
                 panel.AddItem(buttonData);
 
                 // 配置依赖注入
                 var services = new ServiceCollection();
                 
                 // 使用基本的 Microsoft.Extensions.Logging
+                Log.Logger = new LoggerConfiguration()
+                    .MinimumLevel.Debug()
+                    .WriteTo.Debug()
+                    .WriteTo.File("Logs/RevitAIMaterial-.log", 
+                        rollingInterval: RollingInterval.Day,
+                        outputTemplate: "{Timestamp:yyyy-MM-dd HH:mm:ss.fff} [{Level:u3}] {Message:lj}{NewLine}{Exception}")
+                    .CreateLogger();
+
                 services.AddLogging(builder =>
                 {
-                    builder.AddDebug();  // 添加调试日志
-                    builder.AddConsole(); // 添加控制台日志
-                    builder.SetMinimumLevel(LogLevel.Debug);
+                    builder.AddSerilog(dispose: true);
                 });
 
                 // 其他服务配置
@@ -146,6 +153,7 @@ namespace RevitAIMaterial
 
             // 添加 ViewModels
             services.AddTransient<MaterialGeneratorViewModel>();
+            services.AddTransient<MaterialEditorViewModel>();
             services.AddTransient<MainViewModel>();
         }
     }

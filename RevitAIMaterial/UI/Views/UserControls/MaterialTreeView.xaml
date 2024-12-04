@@ -1,0 +1,14 @@
+<UserControl x:Class="RevitAIMaterial.UI.Views.UserControls.MaterialTreeView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <DockPanel Margin="10">
+        <TextBlock DockPanel.Dock="Top" Text="材质列表" FontWeight="Bold" Margin="0,0,0,10"/>
+        <TreeView ItemsSource="{Binding Materials}">
+            <TreeView.ItemTemplate>
+                <HierarchicalDataTemplate>
+                    <TextBlock Text="{Binding Name}"/>
+                </HierarchicalDataTemplate>
+            </TreeView.ItemTemplate>
+        </TreeView>
+    </DockPanel>
+</UserControl> 

@@ -27,22 +27,22 @@ namespace RevitAIMaterial.UI.ViewModels
         {
             try
             {
-                // 使用实际的异步服务调用
-                var request = new MaterialGenerationRequest
+                await _errorHandler.HandleAsync(async () =>
                 {
-                    Description = Description,
-                    MaterialType = SelectedMaterialType,
-                    MaterialName = $"AI_{SelectedMaterialType}_{DateTime.Now:yyyyMMddHHmmss}",
-                    Category = SelectedMaterialType.ToString()
-                };
-                
-                await _aiService.GenerateMaterialAsync(request);
+                    var request = new MaterialGenerationRequest
+                    {
+                        Description = Description,
+                        MaterialType = SelectedMaterialType,
+                        MaterialName = $"AI_{SelectedMaterialType}_{DateTime.Now:yyyyMMddHHmmss}",
+                        Category = SelectedMaterialType.ToString()
+                    };
+                    
+                    await _aiService.GenerateMaterialAsync(request);
+                }, "Failed to generate material");
             }
-            catch (Exception ex)
+            catch (Exception)
             {
-                // 使用错误处理服务
-                _errorHandler.HandleError(ex);
-                throw;  // 重新抛出异常以便上层处理
+                // 错误已经被 HandleAsync 处理
             }
         }
 

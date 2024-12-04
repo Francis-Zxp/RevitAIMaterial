@@ -1,5 +1,6 @@
 using Microsoft.Extensions.Logging;
 using RevitAIMaterial.Services.Interfaces;
+using RevitTaskDialog = Autodesk.Revit.UI.TaskDialog;
 using System;
 using System.Threading.Tasks;
 
@@ -14,9 +15,12 @@ public class ErrorHandler : IErrorHandler
         _logger = logger;
     }
 
-    public void HandleError(Exception ex)
+    public void HandleError(Exception ex, string customMessage = null)
     {
-        _logger.LogError(ex, "An error occurred");
+        _logger.LogError(ex, customMessage ?? ex.Message);
+
+        RevitTaskDialog.Show("Error", 
+            customMessage ?? "An error occurred. Please check the logs for details.");
     }
 
     public void HandleError(string message, Exception ex = null)

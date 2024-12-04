@@ -103,4 +103,12 @@
     
     <Message Text="插件部署完成: $(PluginDir)" Importance="high" />
   </Target>
+
+  <!-- 日志相关包 -->
+  <ItemGroup>
+    <PackageReference Include="Serilog" Version="3.1.1" />
+    <PackageReference Include="Serilog.Extensions.Logging" Version="8.0.0" />
+    <PackageReference Include="Serilog.Sinks.File" Version="5.0.0" />
+    <PackageReference Include="Serilog.Sinks.Debug" Version="2.0.0" />
+  </ItemGroup>
 </Project>
