@@ -5,6 +5,7 @@ using RevitAIMaterial.Services.Interfaces;
 using RevitAIMaterial.Models;
 using System.Collections.ObjectModel;
 using RevitAIMaterial.UI.ViewModels.Base;
+using System.Windows.Media;
 
 namespace RevitAIMaterial.UI.ViewModels
 {
@@ -21,6 +22,29 @@ namespace RevitAIMaterial.UI.ViewModels
         private MaterialType selectedMaterialType;
 
         public ObservableCollection<MaterialType> MaterialTypes { get; } = new();
+
+        public ObservableCollection<MaterialGroup> MaterialGroups { get; } = new();
+
+        [ObservableProperty]
+        private string prompt;
+
+        [ObservableProperty]
+        private string materialName;
+
+        [ObservableProperty]
+        private ImageSource previewImage;
+
+        [ObservableProperty]
+        private ObservableCollection<string> promptTemplates = new();
+
+        [ObservableProperty]
+        private ObservableCollection<MaterialHistory> history = new();
+
+        [ObservableProperty]
+        private ObservableCollection<MaterialPreset> materialPresets = new();
+
+        [ObservableProperty]
+        private MaterialPreview currentPreview;
 
         [RelayCommand]
         private async Task GenerateAsync()
@@ -61,6 +85,43 @@ namespace RevitAIMaterial.UI.ViewModels
             }
         }
 
+        [RelayCommand]
+        private void SavePromptTemplate()
+        {
+            if (!string.IsNullOrEmpty(Prompt))
+            {
+                PromptTemplates.Add(Prompt);
+            }
+        }
+
+        [RelayCommand]
+        private async Task RotateTextureAsync()
+        {
+            try
+            {
+                await _errorHandler.HandleAsync(async () =>
+                {
+                    // 实现纹理旋转逻辑
+                    await Task.CompletedTask;
+                });
+            }
+            catch (Exception)
+            {
+                // 错误已被处理
+            }
+        }
+
+        [RelayCommand]
+        private async Task LoadFromHistoryAsync(MaterialHistory history)
+        {
+            if (history == null) return;
+
+            MaterialName = history.Name;
+            Prompt = history.Prompt;
+            SelectedMaterialType = history.Type;
+            PreviewImage = history.PreviewImage;
+        }
+
         public MaterialGeneratorViewModel(IAIService aiService, IMaterialService materialService, IErrorHandler errorHandler)
         {
             _aiService = aiService ?? throw new ArgumentNullException(nameof(aiService));
@@ -73,6 +134,82 @@ namespace RevitAIMaterial.UI.ViewModels
                 MaterialTypes.Add(type);
             }
             SelectedMaterialType = MaterialType.Other;
+
+            InitializeMaterialGroups();
+            InitializeMaterialPresets();
+        }
+
+        private void InitializeMaterialGroups()
+        {
+            var groups = new[]
+            {
+                new MaterialGroup { Name = "金属" },
+                new MaterialGroup { Name = "木材" },
+                new MaterialGroup { Name = "石材" },
+                new MaterialGroup { Name = "玻璃" },
+                // ...
+            };
+
+            foreach (var group in groups)
+            {
+                MaterialGroups.Add(group);
+            }
+        }
+
+        private void InitializeMaterialPresets()
+        {
+            MaterialPresets.Add(new MaterialPreset { Name = "金属-钢材", Type = MaterialType.Metal });
+            MaterialPresets.Add(new MaterialPreset { Name = "金属-铝材", Type = MaterialType.Metal });
+            MaterialPresets.Add(new MaterialPreset { Name = "木材-橡木", Type = MaterialType.Wood });
+            MaterialPresets.Add(new MaterialPreset { Name = "木材-松木", Type = MaterialType.Wood });
+            // ... 添加更多预设
+        }
+
+        private async Task UpdatePreviewAsync()
+        {
+            try
+            {
+                await _errorHandler.HandleAsync(async () =>
+                {
+                    // 更新预览图
+                    PreviewImage = await _materialService.GeneratePreviewAsync(MaterialName);
+                    
+                    // 添加到历史记录
+                    History.Insert(0, new MaterialHistory
+                    {
+                        Name = MaterialName,
+                        Prompt = Prompt,
+                        Type = SelectedMaterialType,
+                        CreatedTime = DateTime.Now,
+                        PreviewImage = PreviewImage
+                    });
+                });
+            }
+            catch (Exception)
+            {
+                // 错误已处理
+            }
+        }
+
+        // 在生成材质成功后调用
+        private void AddToHistory(MaterialGenerationResult result)
+        {
+            var historyItem = new MaterialHistory
+            {
+                Name = MaterialName,
+                Prompt = Prompt,
+                Type = SelectedMaterialType,
+                CreatedTime = DateTime.Now,
+                PreviewImage = PreviewImage
+            };
+
+            History.Insert(0, historyItem);
+            
+            // 限制历史记录数量
+            while (History.Count > 20)
+            {
+                History.RemoveAt(History.Count - 1);
+            }
         }
     }
 }

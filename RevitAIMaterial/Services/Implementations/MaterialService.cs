@@ -10,6 +10,8 @@ using RevitAIMaterial.Models;
 using System.Reflection;
 using Autodesk.Revit.DB.Visual;
 using RevitAIMaterial.Models.Enums;
+using System.Windows.Media;
+using System.Windows.Media.Imaging;
 
 namespace RevitAIMaterial.Services.Implementations
 {
@@ -385,7 +387,7 @@ namespace RevitAIMaterial.Services.Implementations
                             material = GetActiveDocument().GetElement(materialId) as Material;
                         }
 
-                        // 设置材质类型
+                        // 设置��质类型
                         material.MaterialCategory = materialType.ToString();
 
                         transaction.Commit();
@@ -397,6 +399,27 @@ namespace RevitAIMaterial.Services.Implementations
             catch (Exception ex)
             {
                 _errorHandler.HandleError(ex, "保存材质失败");
+                throw;
+            }
+        }
+
+        public async Task<ImageSource> GeneratePreviewAsync(string materialName)
+        {
+            try
+            {
+                var material = FindMaterialByName(materialName);
+                if (material == null)
+                {
+                    throw new InvalidOperationException($"Material '{materialName}' not found.");
+                }
+
+                // 这里应该实现实际的预览图生成逻辑
+                // 暂时返回一个空的 BitmapImage
+                return new BitmapImage();
+            }
+            catch (Exception ex)
+            {
+                _errorHandler.HandleError(ex);
                 throw;
             }
         }

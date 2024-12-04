@@ -3,9 +3,9 @@ Microsoft Visual Studio Solution File, Format Version 12.00
 VisualStudioVersion = 17.11.35431.28
 MinimumVisualStudioVersion = 10.0.40219.1
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "RevitAIMaterial", "RevitAIMaterial\RevitAIMaterial.csproj", "{ADAC9EF9-DEF7-4473-8447-3723EB4C33A1}"
-ProjectSection(ProjectDependencies) = postProject
-	{ADAC9EF9-DEF7-4473-8447-3723EB4C33A1} = {ADAC9EF9-DEF7-4473-8447-3723EB4C33A1}
-EndProjectSection
+	ProjectSection(ProjectDependencies) = postProject
+		{ADAC9EF9-DEF7-4473-8447-3723EB4C33A1} = {ADAC9EF9-DEF7-4473-8447-3723EB4C33A1}
+	EndProjectSection
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "RevitAIMaterial.Tests", "RevitAIMaterial.Tests\RevitAIMaterial.Tests.csproj", "{B4B5C6E8-5C1A-4E1B-B2F9-7D8E8A5D2A3B}"
 EndProject

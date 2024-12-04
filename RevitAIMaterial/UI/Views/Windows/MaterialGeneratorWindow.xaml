@@ -1,22 +1,67 @@
 <Window x:Class="RevitAIMaterial.UI.Views.Windows.MaterialGeneratorWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        xmlns:uc="clr-namespace:RevitAIMaterial.UI.Views.UserControls"
-        Title="AI Material Generator" Height="600" Width="800">
+        xmlns:controls="clr-namespace:RevitAIMaterial.UI.Controls"
+        Title="AI Material Generator" Height="800" Width="1200">
     <Grid>
-        <Grid.ColumnDefinitions>
-            <ColumnDefinition Width="250"/>
-            <ColumnDefinition Width="*"/>
-            <ColumnDefinition Width="250"/>
-        </Grid.ColumnDefinitions>
-        
-        <!-- 左侧材质树 -->
-        <uc:MaterialTreeView Grid.Column="0"/>
-        
-        <!-- 中间预览区 -->
-        <uc:MaterialPreview Grid.Column="1"/>
-        
-        <!-- 右侧属性面板 -->
-        <uc:ParameterEditor Grid.Column="2"/>
+        <!-- 左侧 Prompt 面板 -->
+        <controls:SlidingPanel Position="Left" Width="300">
+            <StackPanel Margin="10">
+                <TextBlock Text="Prompt 编辑器" FontWeight="Bold" Margin="0,0,0,10"/>
+                <TextBox AcceptsReturn="True" TextWrapping="Wrap" Height="200"
+                         Text="{Binding Prompt, UpdateSourceTrigger=PropertyChanged}"/>
+                <Button Content="保存为模板" Margin="0,10"/>
+                <ListBox ItemsSource="{Binding PromptTemplates}" Margin="0,10"/>
+            </StackPanel>
+        </controls:SlidingPanel>
+
+        <!-- 中间主要内容 -->
+        <Grid Margin="50,0">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+
+            <!-- 材质类型选择区域 -->
+            <TabControl Grid.Column="0" Margin="5">
+                <TabItem Header="预设">
+                    <ListBox ItemsSource="{Binding MaterialPresets}"/>
+                </TabItem>
+                <TabItem Header="自定义">
+                    <StackPanel>
+                        <TextBlock Text="材质属性" FontWeight="Bold" Margin="0,10"/>
+                        <ComboBox ItemsSource="{Binding MaterialTypes}" 
+                                  SelectedItem="{Binding SelectedMaterialType}"
+                                  Margin="0,5"/>
+                    </StackPanel>
+                </TabItem>
+            </TabControl>
+
+            <!-- 预览和操作区域 -->
+            <Grid Grid.Column="1" Margin="5">
+                <DockPanel>
+                    <!-- 预览图 -->
+                    <Border DockPanel.Dock="Top" Height="400" Background="LightGray">
+                        <Image Source="{Binding PreviewImage}" Stretch="Uniform"/>
+                    </Border>
+                    
+                    <!-- 操作按钮 -->
+                    <StackPanel DockPanel.Dock="Bottom" Margin="0,10">
+                        <TextBox Text="{Binding MaterialName}" Margin="0,5"/>
+                        <Button Content="Generate Material" Command="{Binding GenerateCommand}" Margin="0,5"/>
+                        <Button Content="Rotate Texture" Command="{Binding RotateCommand}" Margin="0,5"/>
+                        <Button Content="Apply Material" Command="{Binding ApplyCommand}" Margin="0,5"/>
+                    </StackPanel>
+                </DockPanel>
+            </Grid>
+        </Grid>
+
+        <!-- 右侧历史记录面板 -->
+        <controls:SlidingPanel Position="Right" Width="300">
+            <DockPanel Margin="10">
+                <TextBlock DockPanel.Dock="Top" Text="历史记录" FontWeight="Bold" Margin="0,0,0,10"/>
+                <ListView ItemsSource="{Binding History}"/>
+            </DockPanel>
+        </controls:SlidingPanel>
     </Grid>
 </Window>

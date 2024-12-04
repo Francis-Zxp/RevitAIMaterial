@@ -1,6 +1,7 @@
 using RevitAIMaterial.Models;
 using RevitAIMaterial.Models.Enums;
 using System.Threading.Tasks;
+using System.Windows.Media;
 
 namespace RevitAIMaterial.Services.Interfaces
 {
@@ -44,5 +45,12 @@ namespace RevitAIMaterial.Services.Interfaces
         /// <param name="materialName">材质名称</param>
         /// <param name="materialType">材质类型</param>
         Task SaveMaterialAsync(string materialName, MaterialType materialType);
+
+        /// <summary>
+        /// 生成材质预览图
+        /// </summary>
+        /// <param name="materialName">材质名称</param>
+        /// <returns>预览图</returns>
+        Task<ImageSource> GeneratePreviewAsync(string materialName);
     }
 }
