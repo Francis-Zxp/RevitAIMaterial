@@ -1,4 +1,5 @@
 using System.Windows;
+using Microsoft.Extensions.DependencyInjection;
 using RevitAIMaterial.UI.ViewModels;
 
 namespace RevitAIMaterial.UI.Views.Windows
@@ -8,7 +9,7 @@ namespace RevitAIMaterial.UI.Views.Windows
         public MaterialGeneratorWindow()
         {
             InitializeComponent();
-            DataContext = new MaterialGeneratorViewModel();
+            DataContext = App.ServiceProvider.GetRequiredService<MaterialGeneratorViewModel>();
         }
     }
 }

@@ -12,6 +12,7 @@ using RevitTaskDialog = Autodesk.Revit.UI.TaskDialog;
 using System.Reflection;
 using System.Windows.Media.Imaging;
 using RevitAIMaterial.Commands;  // 添加命令命名空间
+using RevitAIMaterial.UI.Views.Windows;
 
 namespace RevitAIMaterial
 {
@@ -57,7 +58,7 @@ namespace RevitAIMaterial
                 buttonData.ToolTip = "AI Material Generator";
                 buttonData.LongDescription = "Generate materials using AI";
 
-                // 添加按钮到面板
+                // ��加按钮到面板
                 panel.AddItem(buttonData);
 
                 // 配置依赖注入
@@ -144,6 +145,7 @@ namespace RevitAIMaterial
             services.AddScoped<IMaterialService, MaterialService>();
 
             // 添加 ViewModels
+            services.AddTransient<MaterialGeneratorViewModel>();
             services.AddTransient<MainViewModel>();
         }
     }

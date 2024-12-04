@@ -6,6 +6,9 @@ namespace RevitAIMaterial.UI.ViewModels.Base
     {
         protected ViewModelBase()
         {
+            // 基础初始化
         }
+
+        // 共用属性和方法
     }
 }
