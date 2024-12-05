@@ -6,6 +6,10 @@ using RevitAIMaterial.Models;
 using System.Collections.ObjectModel;
 using RevitAIMaterial.UI.ViewModels.Base;
 using System.Windows.Media;
+using System.Windows.Input;
+using System.Windows.Forms;
+using MediaColor = System.Windows.Media.Color;
+using DrawingColor = System.Drawing.Color;
 
 namespace RevitAIMaterial.UI.ViewModels
 {
@@ -46,6 +50,11 @@ namespace RevitAIMaterial.UI.ViewModels
         [ObservableProperty]
         private MaterialPreview currentPreview;
 
+        [ObservableProperty]
+        private MediaColor selectedColor;
+
+        public ICommand ShowColorDialogCommand { get; }
+
         [RelayCommand]
         private async Task GenerateAsync()
         {
@@ -75,8 +84,10 @@ namespace RevitAIMaterial.UI.ViewModels
         {
             try
             {
-                // 使用实际的异步服务调用
-                await _materialService.ApplyMaterialToSelectionAsync(Description);
+                // 添加实际的异步操作
+                await Task.Run(async () => {
+                    await _materialService.ApplyMaterialToSelectionAsync(Description);
+                });
             }
             catch (Exception ex)
             {
@@ -137,6 +148,8 @@ namespace RevitAIMaterial.UI.ViewModels
 
             InitializeMaterialGroups();
             InitializeMaterialPresets();
+
+            ShowColorDialogCommand = new RelayCommand(ShowColorDialog);
         }
 
         private void InitializeMaterialGroups()
@@ -209,6 +222,21 @@ namespace RevitAIMaterial.UI.ViewModels
             while (History.Count > 20)
             {
                 History.RemoveAt(History.Count - 1);
+            }
+        }
+
+        private void ShowColorDialog()
+        {
+            var dialog = new ColorDialog();
+            if (dialog.ShowDialog() == DialogResult.OK)
+            {
+                DrawingColor drawingColor = dialog.Color;
+                SelectedColor = MediaColor.FromRgb(
+                    drawingColor.R,
+                    drawingColor.G,
+                    drawingColor.B
+                );
+                OnPropertyChanged(nameof(SelectedColor));
             }
         }
     }

@@ -3,15 +3,13 @@
   <PropertyGroup>
     <TargetFramework>net8.0-windows</TargetFramework>
     <UseWPF>true</UseWPF>
+    <UseWindowsForms>true</UseWindowsForms>
     <Platforms>x64</Platforms>
-    <PlatformTarget>x64</PlatformTarget>
-    <OutputPath>bin\$(Platform)\$(Configuration)\</OutputPath>
+    <OutputPath>bin\$(Configuration)\</OutputPath>
     <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
-    <AppendRuntimeIdentifierToOutputPath>false</AppendRuntimeIdentifierToOutputPath>
-    <ImplicitUsings>enable</ImplicitUsings>
+    <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
     <Nullable>disable</Nullable>
     <CopyLocalLockFileAssemblies>true</CopyLocalLockFileAssemblies>
-    <GenerateRuntimeConfigurationFiles>true</GenerateRuntimeConfigurationFiles>
   </PropertyGroup>
 
   <ItemGroup>
@@ -75,33 +73,21 @@
       <AddinFile>$(ProjectDir)AddIns\RevitAIMaterial.addin</AddinFile>
     </PropertyGroup>
     
-    <ItemGroup>
-      <!-- 包含所有需要的文件 -->
-      <PluginFiles Include="$(TargetDir)*.dll" />
-      <PluginFiles Include="$(TargetDir)*.exe" />
-      <PluginFiles Include="$(TargetDir)*.config" />
-      <PluginFiles Include="$(TargetDir)CommunityToolkit.Mvvm.dll" />
-      
-      <!-- 添加资源文件 -->
-      <ResourceFiles Include="$(ProjectDir)Resources\**\*.*" />
-    </ItemGroup>
-
-    <!-- 尝试删除目录，但忽略错误 -->
-    <RemoveDir Directories="$(PluginDir)" ContinueOnError="true" />
+    <!-- 确保目标目录存在 -->
     <MakeDir Directories="$(PluginDir)" />
-    <MakeDir Directories="$(PluginDir)\Resources\Images\Icons" />
-    <MakeDir Directories="$(PluginDir)\Resources\Images\Logos" />
     
-    <!-- 复制文件 -->
-    <Copy SourceFiles="$(AddinFile)" DestinationFolder="$(RevitAddinsPath)" SkipUnchangedFiles="true" />
-    <Copy SourceFiles="@(PluginFiles)" DestinationFolder="$(PluginDir)" SkipUnchangedFiles="true" />
-    <Copy SourceFiles="@(ResourceFiles)" DestinationFiles="@(ResourceFiles->'$(PluginDir)\Resources\%(RecursiveDir)%(Filename)%(Extension)')" SkipUnchangedFiles="true" />
+    <!-- 复制所有依赖项 -->
+    <ItemGroup>
+      <PluginFiles Include="$(TargetDir)**\*.*" />
+    </ItemGroup>
     
-    <Message Text="Copied files:" Importance="high" />
-    <Message Text="%(PluginFiles.Identity)" Importance="high" />
-    <Message Text="%(ResourceFiles.Identity)" Importance="high" />
-    
-    <Message Text="插件部署完成: $(PluginDir)" Importance="high" />
+    <Copy SourceFiles="@(PluginFiles)"
+          DestinationFolder="$(PluginDir)\%(RecursiveDir)"
+          SkipUnchangedFiles="true" />
+          
+    <Copy SourceFiles="$(AddinFile)"
+          DestinationFolder="$(RevitAddinsPath)"
+          SkipUnchangedFiles="true" />
   </Target>
 
   <!-- 日志相关包 -->

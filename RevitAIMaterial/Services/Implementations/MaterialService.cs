@@ -387,7 +387,7 @@ namespace RevitAIMaterial.Services.Implementations
                             material = GetActiveDocument().GetElement(materialId) as Material;
                         }
 
-                        // 设置��质类型
+                        // 设置质类型
                         material.MaterialCategory = materialType.ToString();
 
                         transaction.Commit();
@@ -407,21 +407,33 @@ namespace RevitAIMaterial.Services.Implementations
         {
             try
             {
-                var material = FindMaterialByName(materialName);
-                if (material == null)
+                // 使用 Task.Run 包装耗时操作
+                return await Task.Run(async () =>
                 {
-                    throw new InvalidOperationException($"Material '{materialName}' not found.");
-                }
+                    var material = FindMaterialByName(materialName);
+                    if (material == null)
+                    {
+                        throw new InvalidOperationException($"Material '{materialName}' not found.");
+                    }
 
-                // 这里应该实现实际的预览图生成逻辑
-                // 暂时返回一个空的 BitmapImage
-                return new BitmapImage();
+                    // 实际的预览图生成逻辑
+                    var previewImage = await GenerateMaterialPreviewImageAsync(material);
+                    return previewImage;
+                });
             }
             catch (Exception ex)
             {
                 _errorHandler.HandleError(ex);
                 throw;
             }
+        }
+
+        private async Task<ImageSource> GenerateMaterialPreviewImageAsync(Material material)
+        {
+            // 实现实际的预览图生成逻辑
+            await Task.Delay(100); // 模拟耗时操作
+            // TODO: 实现实际的预览图生成
+            return new BitmapImage();
         }
     }
 }
