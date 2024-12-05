@@ -19,37 +19,40 @@ namespace RevitAIMaterial.Services
         private void InitializeCategories()
         {
             // 混凝土类别
-            var concrete = new MaterialCategory("混凝土", "Concrete", MaterialParameters.CreateConcretePreset());
-            concrete.SubCategories.Add(new MaterialCategory("普通混凝土", "Normal Concrete", new MaterialParameters 
-            {
-                Metallic = 0.0,
-                Roughness = 0.7,
-                Transparency = 0.0,
-                NormalStrength = 0.9,
-                ClearcoatStrength = 0.1
-            }, true));
-            concrete.SubCategories.Add(new MaterialCategory("曝光混凝土", "Exposed Aggregate", new MaterialParameters 
-            {
-                Metallic = 0.0,
-                Roughness = 0.85,
-                Transparency = 0.0,
-                NormalStrength = 1.0,
-                ClearcoatStrength = 0.0
-            }, true));
+            var concrete = new MaterialCategory("Concrete", "콘크리트", MaterialParameters.CreateConcretePreset());
+            concrete.SubCategories.Add(new MaterialCategory("Normal Concrete", "일반 콘크리트", 
+                new MaterialParameters 
+                {
+                    Metallic = 0.0,
+                    Roughness = 0.7,
+                    Transparency = 0.0,
+                    NormalStrength = 0.9,
+                    ClearcoatStrength = 0.1
+                }));
+            concrete.SubCategories.Add(new MaterialCategory("Exposed Aggregate", "노출 콘크리트", 
+                new MaterialParameters 
+                {
+                    Metallic = 0.0,
+                    Roughness = 0.85,
+                    Transparency = 0.0,
+                    NormalStrength = 1.0,
+                    ClearcoatStrength = 0.0
+                }));
             _categories.Add(concrete);
 
             // 布料类别
-            var cloth = new MaterialCategory("布料", "Cloth", MaterialParameters.CreateClothPreset());
-            cloth.SubCategories.Add(new MaterialCategory("棉布", "Cotton", new MaterialParameters 
-            {
-                Metallic = 0.0,
-                Roughness = 0.8,
-                Transparency = 0.0,
-                NormalStrength = 0.7,
-                ClearcoatStrength = 0.0
-            }, true));
-            cloth.SubCategories.Add(new MaterialCategory("丝绸", "Silk", MaterialParameters.CreateSilkPreset(), true));
-            cloth.SubCategories.Add(new MaterialCategory("羊毛", "Wool", MaterialParameters.CreateWoolPreset(), true));
+            var cloth = new MaterialCategory("Cloth", "천", MaterialParameters.CreateClothPreset());
+            cloth.SubCategories.Add(new MaterialCategory("Cotton", "면", 
+                new MaterialParameters 
+                {
+                    Metallic = 0.0,
+                    Roughness = 0.8,
+                    Transparency = 0.0,
+                    NormalStrength = 0.7,
+                    ClearcoatStrength = 0.0
+                }));
+            cloth.SubCategories.Add(new MaterialCategory("Silk", "소", MaterialParameters.CreateSilkPreset()));
+            cloth.SubCategories.Add(new MaterialCategory("Wool", "양털", MaterialParameters.CreateWoolPreset()));
             _categories.Add(cloth);
 
             // ... 其他类别的初始化代码 ...
@@ -62,7 +65,7 @@ namespace RevitAIMaterial.Services
 
         public MaterialCategory GetCategoryByName(string name)
         {
-            return _categories.Find(c => c.Name == name || c.EnglishName == name);
+            return _categories.Find(c => c.Name == name || c.KoreanName == name);
         }
 
         public ObservableCollection<MaterialCategory> GetMaterialCategories()

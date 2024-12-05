@@ -10,6 +10,8 @@ using System.Windows.Input;
 using System.Windows.Forms;
 using MediaColor = System.Windows.Media.Color;
 using DrawingColor = System.Drawing.Color;
+using RevitAIMaterial.Extensions;
+using System.Linq;
 
 namespace RevitAIMaterial.UI.ViewModels
 {
@@ -17,227 +19,299 @@ namespace RevitAIMaterial.UI.ViewModels
     {
         private readonly IAIService _aiService;
         private readonly IMaterialService _materialService;
+        private readonly IMaterialPresetService _presetService;
         private readonly IErrorHandler _errorHandler;
 
         [ObservableProperty]
         private string description;
 
         [ObservableProperty]
-        private MaterialType selectedMaterialType;
-
-        public ObservableCollection<MaterialType> MaterialTypes { get; } = new();
-
-        public ObservableCollection<MaterialGroup> MaterialGroups { get; } = new();
+        private string selectedCategory;
 
         [ObservableProperty]
-        private string prompt;
+        private string selectedSubCategory;
 
         [ObservableProperty]
-        private string materialName;
+        private double roughness;
 
         [ObservableProperty]
-        private ImageSource previewImage;
+        private double metallic;
 
         [ObservableProperty]
-        private ObservableCollection<string> promptTemplates = new();
+        private double transparency;
 
         [ObservableProperty]
-        private ObservableCollection<MaterialHistory> history = new();
+        private double normalStrength;
 
         [ObservableProperty]
-        private ObservableCollection<MaterialPreset> materialPresets = new();
+        private double clearcoat;
 
         [ObservableProperty]
-        private MaterialPreview currentPreview;
+        private double emission;
 
         [ObservableProperty]
         private MediaColor selectedColor;
 
-        public ICommand ShowColorDialogCommand { get; }
+        [ObservableProperty]
+        private ObservableCollection<MaterialCategory> materialCategories = new();
 
-        [RelayCommand]
-        private async Task GenerateAsync()
+        public ObservableCollection<MaterialPreset> MaterialPresets { get; } = new();
+        public ObservableCollection<string> Categories { get; } = new();
+        public ObservableCollection<string> SubCategories { get; } = new();
+
+        public MaterialGeneratorViewModel(
+            IAIService aiService,
+            IMaterialService materialService,
+            IMaterialPresetService presetService,
+            IErrorHandler errorHandler)
         {
-            try
-            {
-                await _errorHandler.HandleAsync(async () =>
-                {
-                    var request = new MaterialGenerationRequest
-                    {
-                        Description = Description,
-                        MaterialType = SelectedMaterialType,
-                        MaterialName = $"AI_{SelectedMaterialType}_{DateTime.Now:yyyyMMddHHmmss}",
-                        Category = SelectedMaterialType.ToString()
-                    };
-                    
-                    await _aiService.GenerateMaterialAsync(request);
-                }, "Failed to generate material");
-            }
-            catch (Exception)
-            {
-                // 错误已经被 HandleAsync 处理
-            }
+            _aiService = aiService;
+            _materialService = materialService;
+            _presetService = presetService;
+            _errorHandler = errorHandler;
+
+            InitializeMaterialCategories();
+            InitializeAsync().FireAndForget();
         }
 
-        [RelayCommand]
-        private async Task ApplyAsync()
+        private async Task InitializeAsync()
         {
             try
             {
-                // 添加实际的异步操作
-                await Task.Run(async () => {
-                    await _materialService.ApplyMaterialToSelectionAsync(Description);
-                });
+                var presets = await _presetService.GetAllPresetsAsync();
+                Categories.Clear();
+                Categories.AddRange(presets.Select(p => p.Category).Distinct());
+                
+                // 设置默认值
+                ResetToDefaults();
             }
             catch (Exception ex)
             {
                 _errorHandler.HandleError(ex);
-                throw;
             }
         }
 
-        [RelayCommand]
-        private void SavePromptTemplate()
+        partial void OnSelectedCategoryChanged(string value)
         {
-            if (!string.IsNullOrEmpty(Prompt))
+            UpdateSubCategories(value);
+            ApplyPresetAsync(value).FireAndForget();
+        }
+
+        partial void OnSelectedSubCategoryChanged(string value)
+        {
+            if (!string.IsNullOrEmpty(value))
             {
-                PromptTemplates.Add(Prompt);
+                ApplyPresetAsync(SelectedCategory, value).FireAndForget();
             }
         }
 
-        [RelayCommand]
-        private async Task RotateTextureAsync()
+        private void UpdateSubCategories(string category)
         {
-            try
+            SubCategories.Clear();
+            if (!string.IsNullOrEmpty(category))
             {
-                await _errorHandler.HandleAsync(async () =>
-                {
-                    // 实现纹理旋转逻辑
-                    await Task.CompletedTask;
-                });
-            }
-            catch (Exception)
-            {
-                // 错误已被处理
+                var subCategories = MaterialPresets
+                    .Where(p => p.Category == category && !string.IsNullOrEmpty(p.SubCategory))
+                    .Select(p => p.SubCategory)
+                    .Distinct();
+                SubCategories.AddRange(subCategories);
             }
         }
 
-        [RelayCommand]
-        private async Task LoadFromHistoryAsync(MaterialHistory history)
-        {
-            if (history == null) return;
-
-            MaterialName = history.Name;
-            Prompt = history.Prompt;
-            SelectedMaterialType = history.Type;
-            PreviewImage = history.PreviewImage;
-        }
-
-        public MaterialGeneratorViewModel(IAIService aiService, IMaterialService materialService, IErrorHandler errorHandler)
-        {
-            _aiService = aiService ?? throw new ArgumentNullException(nameof(aiService));
-            _materialService = materialService ?? throw new ArgumentNullException(nameof(materialService));
-            _errorHandler = errorHandler ?? throw new ArgumentNullException(nameof(errorHandler));
-
-            // 初始化材质类型列表
-            foreach (MaterialType type in Enum.GetValues(typeof(MaterialType)))
-            {
-                MaterialTypes.Add(type);
-            }
-            SelectedMaterialType = MaterialType.Other;
-
-            InitializeMaterialGroups();
-            InitializeMaterialPresets();
-
-            ShowColorDialogCommand = new RelayCommand(ShowColorDialog);
-        }
-
-        private void InitializeMaterialGroups()
-        {
-            var groups = new[]
-            {
-                new MaterialGroup { Name = "金属" },
-                new MaterialGroup { Name = "木材" },
-                new MaterialGroup { Name = "石材" },
-                new MaterialGroup { Name = "玻璃" },
-                // ...
-            };
-
-            foreach (var group in groups)
-            {
-                MaterialGroups.Add(group);
-            }
-        }
-
-        private void InitializeMaterialPresets()
-        {
-            MaterialPresets.Add(new MaterialPreset { Name = "金属-钢材", Type = MaterialType.Metal });
-            MaterialPresets.Add(new MaterialPreset { Name = "金属-铝材", Type = MaterialType.Metal });
-            MaterialPresets.Add(new MaterialPreset { Name = "木材-橡木", Type = MaterialType.Wood });
-            MaterialPresets.Add(new MaterialPreset { Name = "木材-松木", Type = MaterialType.Wood });
-            // ... 添加更多预设
-        }
-
-        private async Task UpdatePreviewAsync()
+        private async Task ApplyPresetAsync(string category, string subCategory = null)
         {
             try
             {
-                await _errorHandler.HandleAsync(async () =>
+                var preset = await _presetService.GetPresetAsync(category, subCategory);
+                if (preset != null)
                 {
-                    // 更新预览图
-                    PreviewImage = await _materialService.GeneratePreviewAsync(MaterialName);
-                    
-                    // 添加到历史记录
-                    History.Insert(0, new MaterialHistory
-                    {
-                        Name = MaterialName,
-                        Prompt = Prompt,
-                        Type = SelectedMaterialType,
-                        CreatedTime = DateTime.Now,
-                        PreviewImage = PreviewImage
-                    });
-                });
+                    ApplyPreset(preset);
+                }
             }
-            catch (Exception)
+            catch (Exception ex)
             {
-                // 错误已处理
+                _errorHandler.HandleError(ex);
             }
         }
 
-        // 在生成材质成功后调用
-        private void AddToHistory(MaterialGenerationResult result)
+        private void ApplyPreset(MaterialPreset preset)
         {
-            var historyItem = new MaterialHistory
-            {
-                Name = MaterialName,
-                Prompt = Prompt,
-                Type = SelectedMaterialType,
-                CreatedTime = DateTime.Now,
-                PreviewImage = PreviewImage
-            };
+            Roughness = preset.Roughness;
+            Metallic = preset.Metallic;
+            Transparency = preset.Transparency;
+            NormalStrength = preset.NormalStrength;
+            Clearcoat = preset.Clearcoat;
+            Emission = preset.Emission;
+            SelectedColor = preset.BaseColor;
+        }
 
-            History.Insert(0, historyItem);
+        [RelayCommand]
+        private void ResetToDefaults()
+        {
+            Roughness = 0.5;
+            Metallic = 0.0;
+            Transparency = 0.0;
+            NormalStrength = 1.0;
+            Clearcoat = 0.0;
+            Emission = 0.0;
+            SelectedColor = Colors.White;
+        }
+
+        [RelayCommand]
+        private async Task SavePresetAsync()
+        {
+            try
+            {
+                var preset = new MaterialPreset
+                {
+                    Name = "Custom",
+                    Category = SelectedCategory,
+                    SubCategory = SelectedSubCategory,
+                    Roughness = Roughness,
+                    Metallic = Metallic,
+                    Transparency = Transparency,
+                    NormalStrength = NormalStrength,
+                    Clearcoat = Clearcoat,
+                    Emission = Emission,
+                    BaseColor = SelectedColor
+                };
+
+                await _presetService.SaveCustomPresetAsync(preset);
+            }
+            catch (Exception ex)
+            {
+                _errorHandler.HandleError(ex);
+            }
+        }
+
+        [RelayCommand]
+        private void MaterialTypeSelected(object selectedItem)
+        {
+            if (selectedItem is MaterialCategory category)
+            {
+                if (category.SubCategories.Count == 0)
+                {
+                    // 如果是叶子节点
+                    SelectedSubCategory = category.Name;
+                    ApplyPresetAsync(category.Name).FireAndForget();
+                }
+                else
+                {
+                    // 如果是父节点
+                    SelectedCategory = category.Name;
+                    UpdateSubCategories(category.Name);
+                }
+            }
+        }
+
+        private void InitializeMaterialCategories()
+        {
+            MaterialCategories.Clear();
             
-            // 限制历史记录数量
-            while (History.Count > 20)
+            // 1. 木材
+            var wood = new MaterialCategory("Wood", "나무");
+            wood.SubCategories.Add(new MaterialCategory("Oak", "참나무"));
+            wood.SubCategories.Add(new MaterialCategory("Maple", "단풍나무"));
+            wood.SubCategories.Add(new MaterialCategory("Walnut", "호두나무"));
+            wood.SubCategories.Add(new MaterialCategory("Pine", "소나무"));
+            wood.SubCategories.Add(new MaterialCategory("Cedar", "삼나무"));
+            MaterialCategories.Add(wood);
+
+            // 2. 石材
+            var stone = new MaterialCategory("Stone", "돌");
+            stone.SubCategories.Add(new MaterialCategory("Marble", "대리석"));
+            stone.SubCategories.Add(new MaterialCategory("Granite", "화강암"));
+            stone.SubCategories.Add(new MaterialCategory("Limestone", "석회암"));
+            stone.SubCategories.Add(new MaterialCategory("Sandstone", "사암"));
+            stone.SubCategories.Add(new MaterialCategory("Slate", "점판암"));
+            MaterialCategories.Add(stone);
+
+            // 3. 金属
+            var metal = new MaterialCategory("Metal", "금속");
+            metal.SubCategories.Add(new MaterialCategory("Steel", "강철"));
+            metal.SubCategories.Add(new MaterialCategory("Aluminum", "알루미늄"));
+            metal.SubCategories.Add(new MaterialCategory("Copper", "구리"));
+            metal.SubCategories.Add(new MaterialCategory("Brass", "황동"));
+            metal.SubCategories.Add(new MaterialCategory("Stainless Steel", "스테인레스 강철"));
+            MaterialCategories.Add(metal);
+
+            // 4. 玻璃
+            var glass = new MaterialCategory("Glass", "유리");
+            glass.SubCategories.Add(new MaterialCategory("Clear Glass", "투명 유리"));
+            glass.SubCategories.Add(new MaterialCategory("Frosted Glass", "유리 마스크"));
+            glass.SubCategories.Add(new MaterialCategory("Colored Glass", "컬러 유리"));
+            glass.SubCategories.Add(new MaterialCategory("Coated Glass", "코팅 유리"));
+            MaterialCategories.Add(glass);
+
+            // 5. 布料
+            var fabric = new MaterialCategory("Fabric", "천");
+            fabric.SubCategories.Add(new MaterialCategory("Cotton", "면천"));
+            fabric.SubCategories.Add(new MaterialCategory("Silk", "모피"));
+            fabric.SubCategories.Add(new MaterialCategory("Wool", "양모"));
+            fabric.SubCategories.Add(new MaterialCategory("Leather", "가죽"));
+            MaterialCategories.Add(fabric);
+
+            // 6. 塑料
+            var plastic = new MaterialCategory("Plastic", "플라스틱");
+            plastic.SubCategories.Add(new MaterialCategory("ABS", "ABS"));
+            plastic.SubCategories.Add(new MaterialCategory("PVC", "PVC"));
+            plastic.SubCategories.Add(new MaterialCategory("Acrylic", "아크릴"));
+            plastic.SubCategories.Add(new MaterialCategory("Polycarbonate", "폴리카보네이트"));
+            MaterialCategories.Add(plastic);
+
+            // 7. 混凝土
+            var concrete = new MaterialCategory("Concrete", "콘크리트");
+            concrete.SubCategories.Add(new MaterialCategory("Plain", "일반 콘크리트"));
+            concrete.SubCategories.Add(new MaterialCategory("Exposed", "청수 콘크리트"));
+            concrete.SubCategories.Add(new MaterialCategory("Polished", "폴시 콘크리트"));
+            concrete.SubCategories.Add(new MaterialCategory("Stamped", "디자인 콘크리트"));
+            MaterialCategories.Add(concrete);
+
+            // 8. 陶瓷
+            var ceramic = new MaterialCategory("Ceramic", "도자기");
+            ceramic.SubCategories.Add(new MaterialCategory("Porcelain", "자기"));
+            ceramic.SubCategories.Add(new MaterialCategory("Terracotta", "테라코타"));
+            ceramic.SubCategories.Add(new MaterialCategory("Glazed", "유약"));
+            MaterialCategories.Add(ceramic);
+
+            // 9. 皮革
+            var leather = new MaterialCategory("Leather", "가죽");
+            leather.SubCategories.Add(new MaterialCategory("Full Grain", "풀 그레인"));
+            leather.SubCategories.Add(new MaterialCategory("Top Grain", "탑 그레인"));
+            leather.SubCategories.Add(new MaterialCategory("Suede", "스웨이드"));
+            MaterialCategories.Add(leather);
+
+            // 10. 橡胶
+            var rubber = new MaterialCategory("Rubber", "고무");
+            rubber.SubCategories.Add(new MaterialCategory("Natural", "천연 고무"));
+            rubber.SubCategories.Add(new MaterialCategory("Synthetic", "합성 고무"));
+            rubber.SubCategories.Add(new MaterialCategory("Silicone", "실리콘"));
+            MaterialCategories.Add(rubber);
+
+            // 11. 复合材料
+            var composite = new MaterialCategory("Composite", "복합재료");
+            composite.SubCategories.Add(new MaterialCategory("Carbon Fiber", "탄소 섬유"));
+            composite.SubCategories.Add(new MaterialCategory("Fiberglass", "유리 섬유"));
+            composite.SubCategories.Add(new MaterialCategory("Kevlar", "케블라"));
+            MaterialCategories.Add(composite);
+
+            // 12. 涂料
+            var paint = new MaterialCategory("Paint", "페인트");
+            paint.SubCategories.Add(new MaterialCategory("Matte", "무광"));
+            paint.SubCategories.Add(new MaterialCategory("Glossy", "유광"));
+            paint.SubCategories.Add(new MaterialCategory("Metallic", "메탈릭"));
+            MaterialCategories.Add(paint);
+
+            System.Diagnostics.Debug.WriteLine($"Initialized categories: {MaterialCategories.Count}");
+            foreach (var category in MaterialCategories)
             {
-                History.RemoveAt(History.Count - 1);
+                System.Diagnostics.Debug.WriteLine($"Category: {category.Name}, SubCategories: {category.SubCategories.Count}");
             }
         }
 
-        private void ShowColorDialog()
+        partial void OnMaterialCategoriesChanged(ObservableCollection<MaterialCategory> value)
         {
-            var dialog = new ColorDialog();
-            if (dialog.ShowDialog() == DialogResult.OK)
-            {
-                DrawingColor drawingColor = dialog.Color;
-                SelectedColor = MediaColor.FromRgb(
-                    drawingColor.R,
-                    drawingColor.G,
-                    drawingColor.B
-                );
-                OnPropertyChanged(nameof(SelectedColor));
-            }
+            OnPropertyChanged(nameof(MaterialCategories));
         }
     }
 }

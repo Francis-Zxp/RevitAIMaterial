@@ -155,6 +155,9 @@ namespace RevitAIMaterial
             services.AddTransient<MaterialGeneratorViewModel>();
             services.AddTransient<MaterialEditorViewModel>();
             services.AddTransient<MainViewModel>();
+
+            // 添加材料预设服务
+            services.AddSingleton<IMaterialPresetService, MaterialPresetService>();
         }
     }
 }
