@@ -43,19 +43,13 @@
                                     <Image Source="{Binding IconPath}" 
                                            Width="16" Height="16" 
                                            Margin="0,0,6,0"/>
-                                    <TextBlock>
-                                        <Run Text="{Binding KoreanName, Mode=OneWay}"/>
-                                        <Run Text=" "/>
-                                        <Run Text="{Binding Name, Mode=OneWay}" 
-                                             FontSize="10" 
-                                             Foreground="#666666"/>
-                                    </TextBlock>
+                                    <TextBlock Text="{Binding Name, Mode=OneWay}" FontSize="12"/>
                                 </StackPanel>
                             </HierarchicalDataTemplate>
                         </TreeView.ItemTemplate>
                         <TreeView.Resources>
                             <Style TargetType="TreeViewItem">
-                                <Setter Property="IsExpanded" Value="True"/>
+                                <Setter Property="IsExpanded" Value="False"/>
                                 <Setter Property="Padding" Value="4,2"/>
                                 <Style.Triggers>
                                     <Trigger Property="IsSelected" Value="True">

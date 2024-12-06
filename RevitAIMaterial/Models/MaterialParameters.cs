@@ -38,7 +38,7 @@ namespace RevitAIMaterial.Models
                 Metallic = 1.0,
                 Roughness = roughness,
                 Transparency = 0.0,
-                NormalStrength = 0.5,
+                NormalStrength = 0.8,
                 ClearcoatStrength = 0.0
             };
         }
@@ -65,7 +65,7 @@ namespace RevitAIMaterial.Models
             };
         }
 
-        public static MaterialParameters CreateGlassPreset(double transparency = 0.9)
+        public static MaterialParameters CreateGlassPreset(double transparency = 0.95)
         {
             return new MaterialParameters
             {

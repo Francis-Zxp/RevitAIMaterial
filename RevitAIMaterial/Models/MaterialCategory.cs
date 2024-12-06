@@ -15,6 +15,9 @@ namespace RevitAIMaterial.Models
         private ObservableCollection<MaterialCategory> subCategories = new();
 
         [ObservableProperty]
+        private MaterialCategory parent;
+
+        [ObservableProperty]
         private string iconPath;
 
         [ObservableProperty]

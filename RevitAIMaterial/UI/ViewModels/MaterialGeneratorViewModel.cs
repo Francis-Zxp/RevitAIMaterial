@@ -91,17 +91,26 @@ namespace RevitAIMaterial.UI.ViewModels
             }
         }
 
-        partial void OnSelectedCategoryChanged(string value)
+        [RelayCommand]
+        private void MaterialTypeSelected(object selectedItem)
         {
-            UpdateSubCategories(value);
-            ApplyPresetAsync(value).FireAndForget();
-        }
-
-        partial void OnSelectedSubCategoryChanged(string value)
-        {
-            if (!string.IsNullOrEmpty(value))
+            if (selectedItem is MaterialCategory category)
             {
-                ApplyPresetAsync(SelectedCategory, value).FireAndForget();
+                if (category.SubCategories.Count == 0)
+                {
+                    // 如果是叶子节点，直接应用子类别预设
+                    SelectedCategory = category.Parent?.Name;  // 需要添加 Parent 属性
+                    SelectedSubCategory = category.Name;
+                    ApplyPresetAsync(SelectedCategory, category.Name).FireAndForget();
+                }
+                else
+                {
+                    // 如果是父节点，应用父类别预设
+                    SelectedCategory = category.Name;
+                    SelectedSubCategory = null;
+                    UpdateSubCategories(category.Name);
+                    ApplyPresetAsync(category.Name).FireAndForget();
+                }
             }
         }
 
@@ -125,24 +134,19 @@ namespace RevitAIMaterial.UI.ViewModels
                 var preset = await _presetService.GetPresetAsync(category, subCategory);
                 if (preset != null)
                 {
-                    ApplyPreset(preset);
+                    // 确保属性名称匹配
+                    Roughness = preset.Roughness;
+                    Metallic = preset.Metallic;
+                    Transparency = preset.Transparency;
+                    NormalStrength = preset.NormalStrength;
+                    Clearcoat = preset.ClearcoatStrength;  // 使用正确的属性名
+                    Emission = preset.EmissionStrength;     // 使用正确的属性名
                 }
             }
             catch (Exception ex)
             {
                 _errorHandler.HandleError(ex);
             }
-        }
-
-        private void ApplyPreset(MaterialPreset preset)
-        {
-            Roughness = preset.Roughness;
-            Metallic = preset.Metallic;
-            Transparency = preset.Transparency;
-            NormalStrength = preset.NormalStrength;
-            Clearcoat = preset.Clearcoat;
-            Emission = preset.Emission;
-            SelectedColor = preset.BaseColor;
         }
 
         [RelayCommand]
@@ -184,122 +188,117 @@ namespace RevitAIMaterial.UI.ViewModels
             }
         }
 
-        [RelayCommand]
-        private void MaterialTypeSelected(object selectedItem)
-        {
-            if (selectedItem is MaterialCategory category)
-            {
-                if (category.SubCategories.Count == 0)
-                {
-                    // 如果是叶子节点
-                    SelectedSubCategory = category.Name;
-                    ApplyPresetAsync(category.Name).FireAndForget();
-                }
-                else
-                {
-                    // 如果是父节点
-                    SelectedCategory = category.Name;
-                    UpdateSubCategories(category.Name);
-                }
-            }
-        }
-
         private void InitializeMaterialCategories()
         {
             MaterialCategories.Clear();
             
             // 1. 木材
-            var wood = new MaterialCategory("Wood", "나무");
-            wood.SubCategories.Add(new MaterialCategory("Oak", "참나무"));
-            wood.SubCategories.Add(new MaterialCategory("Maple", "단풍나무"));
-            wood.SubCategories.Add(new MaterialCategory("Walnut", "호두나무"));
-            wood.SubCategories.Add(new MaterialCategory("Pine", "소나무"));
-            wood.SubCategories.Add(new MaterialCategory("Cedar", "삼나무"));
+            var wood = new MaterialCategory("Wood", "Wood");
+            var oak = new MaterialCategory("Oak", "Oak") { Parent = wood };
+            var maple = new MaterialCategory("Maple", "Maple") { Parent = wood };
+            var walnut = new MaterialCategory("Walnut", "Walnut") { Parent = wood };
+            var pine = new MaterialCategory("Pine", "Pine") { Parent = wood };
+            var cedar = new MaterialCategory("Cedar", "Cedar") { Parent = wood };
+            wood.SubCategories.Add(oak);
+            wood.SubCategories.Add(maple);
+            wood.SubCategories.Add(walnut);
+            wood.SubCategories.Add(pine);
+            wood.SubCategories.Add(cedar);
             MaterialCategories.Add(wood);
 
             // 2. 石材
-            var stone = new MaterialCategory("Stone", "돌");
-            stone.SubCategories.Add(new MaterialCategory("Marble", "대리석"));
-            stone.SubCategories.Add(new MaterialCategory("Granite", "화강암"));
-            stone.SubCategories.Add(new MaterialCategory("Limestone", "석회암"));
-            stone.SubCategories.Add(new MaterialCategory("Sandstone", "사암"));
-            stone.SubCategories.Add(new MaterialCategory("Slate", "점판암"));
+            var stone = new MaterialCategory("Stone", "Stone");
+            var marble = new MaterialCategory("Marble", "Marble") { Parent = stone };
+            var granite = new MaterialCategory("Granite", "Granite") { Parent = stone };
+            var limestone = new MaterialCategory("Limestone", "Limestone") { Parent = stone };
+            var sandstone = new MaterialCategory("Sandstone", "Sandstone") { Parent = stone };
+            var slate = new MaterialCategory("Slate", "Slate") { Parent = stone };
+            stone.SubCategories.Add(marble);
+            stone.SubCategories.Add(granite);
+            stone.SubCategories.Add(limestone);
+            stone.SubCategories.Add(sandstone);
+            stone.SubCategories.Add(slate);
             MaterialCategories.Add(stone);
 
             // 3. 金属
-            var metal = new MaterialCategory("Metal", "금속");
-            metal.SubCategories.Add(new MaterialCategory("Steel", "강철"));
-            metal.SubCategories.Add(new MaterialCategory("Aluminum", "알루미늄"));
-            metal.SubCategories.Add(new MaterialCategory("Copper", "구리"));
-            metal.SubCategories.Add(new MaterialCategory("Brass", "황동"));
-            metal.SubCategories.Add(new MaterialCategory("Stainless Steel", "스테인레스 강철"));
+            var metal = new MaterialCategory("Metal", "Metal");
+            var steel = new MaterialCategory("Steel", "Steel") { Parent = metal };
+            var aluminum = new MaterialCategory("Aluminum", "Aluminum") { Parent = metal };
+            var copper = new MaterialCategory("Copper", "Copper") { Parent = metal };
+            var brass = new MaterialCategory("Brass", "Brass") { Parent = metal };
+            var stainlessSteel = new MaterialCategory("Stainless Steel", "Stainless Steel") { Parent = metal };
+            metal.SubCategories.Add(steel);
+            metal.SubCategories.Add(aluminum);
+            metal.SubCategories.Add(copper);
+            metal.SubCategories.Add(brass);
+            metal.SubCategories.Add(stainlessSteel);
             MaterialCategories.Add(metal);
 
             // 4. 玻璃
-            var glass = new MaterialCategory("Glass", "유리");
-            glass.SubCategories.Add(new MaterialCategory("Clear Glass", "투명 유리"));
-            glass.SubCategories.Add(new MaterialCategory("Frosted Glass", "유리 마스크"));
-            glass.SubCategories.Add(new MaterialCategory("Colored Glass", "컬러 유리"));
-            glass.SubCategories.Add(new MaterialCategory("Coated Glass", "코팅 유리"));
+            var glass = new MaterialCategory("Glass", "Glass");
+            glass.SubCategories.Add(new MaterialCategory("Clear Glass", "Clear Glass"));
+            glass.SubCategories.Add(new MaterialCategory("Frosted Glass", "Frosted Glass"));
+            glass.SubCategories.Add(new MaterialCategory("Colored Glass", "Colored Glass"));
+            glass.SubCategories.Add(new MaterialCategory("Coated Glass", "Coated Glass"));
             MaterialCategories.Add(glass);
 
             // 5. 布料
-            var fabric = new MaterialCategory("Fabric", "천");
-            fabric.SubCategories.Add(new MaterialCategory("Cotton", "면천"));
-            fabric.SubCategories.Add(new MaterialCategory("Silk", "모피"));
-            fabric.SubCategories.Add(new MaterialCategory("Wool", "양모"));
-            fabric.SubCategories.Add(new MaterialCategory("Leather", "가죽"));
+            var fabric = new MaterialCategory("Fabric", "Fabric");
+            fabric.SubCategories.Add(new MaterialCategory("Cotton", "Cotton"));
+            fabric.SubCategories.Add(new MaterialCategory("Silk", "Silk"));
+            fabric.SubCategories.Add(new MaterialCategory("Wool", "Wool"));
+            fabric.SubCategories.Add(new MaterialCategory("Leather", "Leather"));
             MaterialCategories.Add(fabric);
 
             // 6. 塑料
-            var plastic = new MaterialCategory("Plastic", "플라스틱");
+            var plastic = new MaterialCategory("Plastic", "Plastic");
             plastic.SubCategories.Add(new MaterialCategory("ABS", "ABS"));
             plastic.SubCategories.Add(new MaterialCategory("PVC", "PVC"));
-            plastic.SubCategories.Add(new MaterialCategory("Acrylic", "아크릴"));
-            plastic.SubCategories.Add(new MaterialCategory("Polycarbonate", "폴리카보네이트"));
+            plastic.SubCategories.Add(new MaterialCategory("Acrylic", "Acrylic"));
+            plastic.SubCategories.Add(new MaterialCategory("Polycarbonate", "Polycarbonate"));
             MaterialCategories.Add(plastic);
 
             // 7. 混凝土
-            var concrete = new MaterialCategory("Concrete", "콘크리트");
-            concrete.SubCategories.Add(new MaterialCategory("Plain", "일반 콘크리트"));
-            concrete.SubCategories.Add(new MaterialCategory("Exposed", "청수 콘크리트"));
-            concrete.SubCategories.Add(new MaterialCategory("Polished", "폴시 콘크리트"));
-            concrete.SubCategories.Add(new MaterialCategory("Stamped", "디자인 콘크리트"));
+            var concrete = new MaterialCategory("Concrete", "Concrete");
+            concrete.SubCategories.Add(new MaterialCategory("Plain", "Plain"));
+            concrete.SubCategories.Add(new MaterialCategory("Exposed", "Exposed"));
+            concrete.SubCategories.Add(new MaterialCategory("Polished", "Polished"));
+            concrete.SubCategories.Add(new MaterialCategory("Stamped", "Stamped"));
             MaterialCategories.Add(concrete);
 
             // 8. 陶瓷
-            var ceramic = new MaterialCategory("Ceramic", "도자기");
-            ceramic.SubCategories.Add(new MaterialCategory("Porcelain", "자기"));
-            ceramic.SubCategories.Add(new MaterialCategory("Terracotta", "테라코타"));
-            ceramic.SubCategories.Add(new MaterialCategory("Glazed", "유약"));
+            var ceramic = new MaterialCategory("Ceramic", "Ceramic");
+            ceramic.SubCategories.Add(new MaterialCategory("Porcelain", "Porcelain"));
+            ceramic.SubCategories.Add(new MaterialCategory("Terracotta", "Terracotta"));
+            ceramic.SubCategories.Add(new MaterialCategory("Glazed", "Glazed"));
             MaterialCategories.Add(ceramic);
 
             // 9. 皮革
-            var leather = new MaterialCategory("Leather", "가죽");
-            leather.SubCategories.Add(new MaterialCategory("Full Grain", "풀 그레인"));
-            leather.SubCategories.Add(new MaterialCategory("Top Grain", "탑 그레인"));
-            leather.SubCategories.Add(new MaterialCategory("Suede", "스웨이드"));
+            var leather = new MaterialCategory("Leather", "Leather");
+            leather.SubCategories.Add(new MaterialCategory("Full Grain", "Full Grain"));
+            leather.SubCategories.Add(new MaterialCategory("Top Grain", "Top Grain"));
+            leather.SubCategories.Add(new MaterialCategory("Suede", "Suede"));
             MaterialCategories.Add(leather);
 
             // 10. 橡胶
-            var rubber = new MaterialCategory("Rubber", "고무");
-            rubber.SubCategories.Add(new MaterialCategory("Natural", "천연 고무"));
-            rubber.SubCategories.Add(new MaterialCategory("Synthetic", "합성 고무"));
-            rubber.SubCategories.Add(new MaterialCategory("Silicone", "실리콘"));
+            var rubber = new MaterialCategory("Rubber", "Rubber");
+            rubber.SubCategories.Add(new MaterialCategory("Natural", "Natural"));
+            rubber.SubCategories.Add(new MaterialCategory("Synthetic", "Synthetic"));
+            rubber.SubCategories.Add(new MaterialCategory("Silicone", "Silicone"));
             MaterialCategories.Add(rubber);
 
             // 11. 复合材料
-            var composite = new MaterialCategory("Composite", "복합재료");
-            composite.SubCategories.Add(new MaterialCategory("Carbon Fiber", "탄소 섬유"));
-            composite.SubCategories.Add(new MaterialCategory("Fiberglass", "유리 섬유"));
-            composite.SubCategories.Add(new MaterialCategory("Kevlar", "케블라"));
+            var composite = new MaterialCategory("Composite", "Composite");
+            composite.SubCategories.Add(new MaterialCategory("Carbon Fiber", "Carbon Fiber"));
+            composite.SubCategories.Add(new MaterialCategory("Fiberglass", "Fiberglass"));
+            composite.SubCategories.Add(new MaterialCategory("Kevlar", "Kevlar"));
             MaterialCategories.Add(composite);
 
             // 12. 涂料
-            var paint = new MaterialCategory("Paint", "페인트");
-            paint.SubCategories.Add(new MaterialCategory("Matte", "무광"));
-            paint.SubCategories.Add(new MaterialCategory("Glossy", "유광"));
-            paint.SubCategories.Add(new MaterialCategory("Metallic", "메탈릭"));
+            var paint = new MaterialCategory("Paint", "Paint");
+            paint.SubCategories.Add(new MaterialCategory("Matte", "Matte"));
+            paint.SubCategories.Add(new MaterialCategory("Glossy", "Glossy"));
+            paint.SubCategories.Add(new MaterialCategory("Metallic", "Metallic"));
             MaterialCategories.Add(paint);
 
             System.Diagnostics.Debug.WriteLine($"Initialized categories: {MaterialCategories.Count}");
