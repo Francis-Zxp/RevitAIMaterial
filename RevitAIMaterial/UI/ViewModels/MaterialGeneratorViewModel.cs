@@ -192,13 +192,74 @@ namespace RevitAIMaterial.UI.ViewModels
         {
             MaterialCategories.Clear();
             
-            // 1. 木材
+            // 1. 木材类 - 基于真实木材物理特性
             var wood = new MaterialCategory("Wood", "Wood");
-            var oak = new MaterialCategory("Oak", "Oak") { Parent = wood };
-            var maple = new MaterialCategory("Maple", "Maple") { Parent = wood };
-            var walnut = new MaterialCategory("Walnut", "Walnut") { Parent = wood };
-            var pine = new MaterialCategory("Pine", "Pine") { Parent = wood };
-            var cedar = new MaterialCategory("Cedar", "Cedar") { Parent = wood };
+
+            // 橡木 - 深色、粗糙纹理、较高强度
+            var oak = new MaterialCategory("Oak", "Oak") { 
+                Parent = wood,
+                DefaultParameters = new MaterialParameters {
+                    Roughness = 0.75,        // 较粗糙表面
+                    Metallic = 0.0,         // 非金属
+                    Transparency = 0.0,     // 不透明
+                    NormalStrength = 0.85,  // 明显的木纹纹理
+                    ClearcoatStrength = 0.1,// 轻微自然光泽
+                    Color = Colors.Sienna   // 赤褐色
+                }
+            };
+
+            // 枫木 - 浅色、细腻纹理
+            var maple = new MaterialCategory("Maple", "Maple") { 
+                Parent = wood,
+                DefaultParameters = new MaterialParameters {
+                    Roughness = 0.65,       // 较光滑
+                    Metallic = 0.0,
+                    Transparency = 0.0,
+                    NormalStrength = 0.75,  // 较细腻的纹理
+                    ClearcoatStrength = 0.15,
+                    Color = Colors.Tan      // 棕褐色
+                }
+            };
+
+            // 胡桃木 - 深色、优雅纹理
+            var walnut = new MaterialCategory("Walnut", "Walnut") { 
+                Parent = wood,
+                DefaultParameters = new MaterialParameters {
+                    Roughness = 0.7,
+                    Metallic = 0.0,
+                    Transparency = 0.0,
+                    NormalStrength = 0.8,   // 中等纹理
+                    ClearcoatStrength = 0.2,
+                    Color = Colors.SaddleBrown // 深棕色
+                }
+            };
+
+            // 松木 - 浅色、明显纹理
+            var pine = new MaterialCategory("Pine", "Pine") { 
+                Parent = wood,
+                DefaultParameters = new MaterialParameters {
+                    Roughness = 0.8,        // 较软木材
+                    Metallic = 0.0,
+                    Transparency = 0.0,
+                    NormalStrength = 0.7,   // 较明显的年轮纹理
+                    ClearcoatStrength = 0.05,
+                    Color = Colors.Wheat    // 浅黄褐色
+                }
+            };
+
+            // 雪松 - 红褐色、均匀纹理
+            var cedar = new MaterialCategory("Cedar", "Cedar") { 
+                Parent = wood,
+                DefaultParameters = new MaterialParameters {
+                    Roughness = 0.75,
+                    Metallic = 0.0,
+                    Transparency = 0.0,
+                    NormalStrength = 0.75,  // 均匀的纹理
+                    ClearcoatStrength = 0.1,
+                    Color = Colors.Peru     // 红褐色
+                }
+            };
+
             wood.SubCategories.Add(oak);
             wood.SubCategories.Add(maple);
             wood.SubCategories.Add(walnut);
